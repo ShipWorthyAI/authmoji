@@ -7,10 +7,7 @@ export default function IndexPage() {
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
 
   return (
-    <div
-      className="h-screen flex flex-col items-center justify-center space-y-12 select-none font-sans antialiased"
-      style={{ background: "#EFF4F8" }}
-    >
+    <div className="h-screen w-screen flex flex-col items-center justify-center space-y-12 select-none font-sans antialiased">
       <div
         className="rounded-xl shadow-md bg-white p-16 flex flex-col items-center"
         style={{ maxWidth: 475 }}
