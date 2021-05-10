@@ -38,7 +38,7 @@ export async function getStaticPaths() {
 export default function VerifyPage({ phoneNumber, emojis }) {
   const router = useRouter();
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
-  const [, setError] = React.useState('');
+  const [error, setError] = React.useState('');
 
   const onSubmit = async () => {
     console.log('Submit', selectedEmojis);
@@ -50,13 +50,15 @@ export default function VerifyPage({ phoneNumber, emojis }) {
           emojis: selectedEmojis,
         }),
       });
+      const data = await res.json();
       if (res.ok) {
         router.push('/success');
       } else {
-        throw new Error(res.statusText);
+        throw new Error(data.message);
       }
     } catch (error) {
       setError(error.message);
+      setSelectedEmojis([]);
     }
   };
 
@@ -96,6 +98,8 @@ export default function VerifyPage({ phoneNumber, emojis }) {
             );
           })}
         </div>
+
+        {error && <div className="mt-6 text-red-500">{error}</div>}
 
         <Button className="mt-6" disabled={selectedEmojis.length !== 6} onClick={onSubmit}>
           Submit

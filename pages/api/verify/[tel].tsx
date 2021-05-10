@@ -16,14 +16,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Return emojis to client
     const { emojis } = JSON.parse(req.body);
     const answer = generateEmojis().slice(0, 6);
+    const correct = JSON.stringify(emojis) == JSON.stringify(answer);
 
-    if (JSON.stringify(emojis) === JSON.stringify(answer)) {
+    console.log('Verify', {
+      emojis: JSON.stringify(emojis),
+      answer: JSON.stringify(answer),
+      correct,
+    });
+
+    if (correct) {
       res.status(200).json({
         message: 'Success',
       });
     } else {
       res.status(400).json({
-        message: 'Failed',
+        message: 'Incorrect. Please try again.',
       });
     }
   } else {
