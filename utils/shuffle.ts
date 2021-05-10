@@ -1,7 +1,8 @@
-export function shuffle(array: string[]) {
-  var currentIndex = array.length,
-    temporaryValue,
-    randomIndex;
+export function shuffle(arr: string[]) {
+  const array = [...arr];
+  let currentIndex = array.length;
+  let temporaryValue;
+  let randomIndex;
 
   // While there remain elements to shuffle...
   while (0 !== currentIndex) {
