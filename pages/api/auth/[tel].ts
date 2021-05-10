@@ -40,7 +40,7 @@ async function sendMessage(phoneNumber, emojis) {
   if (process.env.NODE_ENV === 'development') {
     return new Promise(res => {
       setTimeout(() => {
-        res();
+        res(true);
       }, 5000);
     });
   }

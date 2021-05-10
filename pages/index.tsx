@@ -9,7 +9,7 @@ export default function IndexPage() {
   const router = useRouter();
   const [, setError] = React.useState('');
   const [phoneNumber, setPhoneNumber] = React.useState('');
-  const sanitizedNumber = phoneNumber.replace(/-|\(|\)/g, '');
+  const sanitizedNumber = phoneNumber.replace(/[^0-9]/g, '');
   const isValid = sanitizedNumber.length === 10;
 
   const onSubmit = async () => {
