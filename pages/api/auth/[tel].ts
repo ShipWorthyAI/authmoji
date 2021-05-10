@@ -18,12 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Send first 6 emojis to tel
     console.log('Twilio', phoneNumber, answer);
-    try {
-      await sendMessage(phoneNumber, answer);
-    } catch (error) {
-      console.log(error);
-      res.status(400).json({ message: 'Failed' });
-    }
+
+    // TODO: handle error
+    sendMessage(phoneNumber, answer).catch(console.error);
 
     // Return emojis to client
     res.status(200).json({
@@ -39,6 +36,14 @@ async function sendMessage(phoneNumber, emojis) {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const client = Twilio(accountSid, authToken);
+
+  if (process.env.NODE_ENV === 'development') {
+    return new Promise(res => {
+      setTimeout(() => {
+        res();
+      }, 5000);
+    });
+  }
 
   return client.messages.create({
     body: `Your Authmoji code: ${emojis}`,
