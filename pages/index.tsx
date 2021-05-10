@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 export default function IndexPage() {
   const router = useRouter();
   const [phoneNumber, setPhoneNumber] = React.useState('');
-  const [error, setError] = React.useState('');
+  const [, setError] = React.useState('');
 
   const onSubmit = async () => {
     console.log('Submit', phoneNumber);

@@ -38,7 +38,7 @@ export async function getStaticPaths() {
 export default function VerifyPage({ phoneNumber, emojis }) {
   const router = useRouter();
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
-  const [error, setError] = React.useState('');
+  const [, setError] = React.useState('');
 
   const onSubmit = async () => {
     console.log('Submit', selectedEmojis);

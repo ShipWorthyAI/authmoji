@@ -5,7 +5,7 @@ import { shuffle } from '../../../utils/shuffle';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // Get number param
-  const { tel: phoneNumber } = req.query;
+  // const { tel: phoneNumber } = req.query;
 
   if (req.method === 'GET') {
     // Get emojis from the DB
