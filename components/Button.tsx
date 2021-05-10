@@ -1,0 +1,24 @@
+import cn from 'classnames';
+import * as React from 'react';
+
+export const Button: React.FC<{
+  onClick: React.DOMAttributes<HTMLButtonElement>['onClick'];
+  className?: string;
+  disabled?: boolean;
+}> = ({ className, disabled, children, onClick }) => {
+  return (
+    <button
+      className={cn(
+        className,
+        'rounded-xl text-center p-4 text-white text-xl cursor-pointer outline-none focus:outline-none w-72 bg-blue-500 font-semibold',
+        {
+          'bg-opacity-75': disabled,
+        },
+      )}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+};

@@ -1,74 +1,54 @@
-import cn from "classnames";
-import * as React from "react";
+import { useRouter } from 'next/router';
+import * as React from 'react';
 
-const emojis = ["🚀", "🎁", "🎯", "🌮", "👑", "🐝", "🍣", "🏈"];
+import { Button } from '../components/Button';
+import { Card } from '../components/Card';
 
 export default function IndexPage() {
-  const [selectedEmojis, setSelectedEmojis] = React.useState([]);
+  const router = useRouter();
+  const [phoneNumber, setPhoneNumber] = React.useState('');
+  const [error, setError] = React.useState('');
+
+  const onSubmit = async () => {
+    console.log('Submit', phoneNumber);
+
+    const response = await fetch(`/api/auth/${phoneNumber}`, { method: 'post' });
+    if (response.ok) {
+      router.push(`/verify/${phoneNumber}`);
+    } else {
+      console.log(response.statusText);
+      setError(response.statusText);
+    }
+  };
 
   return (
     <div className="h-screen w-screen flex flex-col items-center justify-center space-y-12 select-none font-sans antialiased">
-      <div
-        className="rounded-xl shadow-md bg-white p-16 flex flex-col items-center"
-        style={{ maxWidth: 475 }}
-      >
-        <div
-          className="rounded-full h-24 w-24 flex items-center justify-center text-5xl"
-          style={{ background: "#EFF4F8" }}
-        >
-          🔑
+      <Card emoji="🔑" title="Enter your phone number" subtitle="You'll receive a text">
+        <div className="mt-8 w-72">
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+            placeholder="xxx-xxx-xxxx"
+            className="shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none focus:shadow-outline"
+            required
+            value={phoneNumber}
+            onChange={e => {
+              setPhoneNumber(e.currentTarget.value);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                onSubmit();
+              }
+            }}
+          />
         </div>
 
-        <div className="mt-6 font-semibold text-xl">
-          Two-Step Authentication
-        </div>
-        <div className="mt-2 text-muted text-gray-400 text-center w-2/3">
-          Tap the emojis in the order they were texted to you.
-        </div>
-
-        <div className="mt-8 grid grid-cols-4 gap-4 w-72">
-          {emojis.map((emoji, key) => {
-            return (
-              <div
-                key={key}
-                className={cn(
-                  "h-16 w-16 flex items-center justify-center rounded-xl text-4xl border cursor-pointer focus:outline-none relative overflow-hidden",
-                  {
-                    "ring ring-blue-400 border-blue-500": selectedEmojis.includes(
-                      emoji
-                    ),
-                  }
-                )}
-                onClick={() => {
-                  if (selectedEmojis.includes(emoji)) {
-                    setSelectedEmojis(
-                      selectedEmojis.filter((e) => e !== emoji)
-                    );
-                  } else {
-                    setSelectedEmojis(selectedEmojis.concat(emoji));
-                  }
-                }}
-              >
-                <div>{emoji}</div>
-
-                {selectedEmojis.includes(emoji) && (
-                  <div className="absolute bg-blue-500 text-white text-sm -bottom-1 -right-1 h-6 w-6 font-bold text-center rounded pr-1 pb-1">
-                    {selectedEmojis.indexOf(emoji) + 1}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <button className="mt-6 rounded-xl text-center p-4 text-white text-xl cursor-pointer outline-none focus:outline-none w-72 bg-blue-500 font-semibold">
+        <Button className="mt-6" disabled={phoneNumber.length !== 10} onClick={onSubmit}>
           Submit
-        </button>
-      </div>
-
-      <div className="text-gray-400 cursor-pointer">
-        Enter backup code instead
-      </div>
+        </Button>
+      </Card>
     </div>
   );
 }
