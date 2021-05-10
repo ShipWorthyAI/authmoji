@@ -1,3 +1,4 @@
+import cn from 'classnames';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
@@ -6,15 +7,17 @@ import { Card } from '../components/Card';
 
 export default function IndexPage() {
   const router = useRouter();
-  const [phoneNumber, setPhoneNumber] = React.useState('');
   const [, setError] = React.useState('');
+  const [phoneNumber, setPhoneNumber] = React.useState('');
+  const sanitizedNumber = phoneNumber.replace(/-|\(|\)/g, '');
+  const isValid = sanitizedNumber.length === 10;
 
   const onSubmit = async () => {
-    console.log('Submit', phoneNumber);
+    console.log('Submit', sanitizedNumber);
 
-    const response = await fetch(`/api/auth/${phoneNumber}`, { method: 'post' });
+    const response = await fetch(`/api/auth/${sanitizedNumber}`, { method: 'post' });
     if (response.ok) {
-      router.push(`/verify/${phoneNumber}`);
+      router.push(`/verify/${sanitizedNumber}`);
     } else {
       console.log(response.statusText);
       setError(response.statusText);
@@ -31,7 +34,13 @@ export default function IndexPage() {
             name="phone"
             pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
             placeholder="xxx-xxx-xxxx"
-            className="shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none focus:shadow-outline"
+            className={cn(
+              'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
+              {
+                'ring ring-green-400 focus:ring-green-400': isValid,
+                'focus:ring focus:ring-blue-400': !isValid,
+              },
+            )}
             required
             value={phoneNumber}
             onChange={e => {
@@ -45,7 +54,7 @@ export default function IndexPage() {
           />
         </div>
 
-        <Button className="mt-6" disabled={phoneNumber.length !== 10} onClick={onSubmit}>
+        <Button className="mt-6" disabled={!isValid} onClick={onSubmit}>
           Submit
         </Button>
       </Card>
