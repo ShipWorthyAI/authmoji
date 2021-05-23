@@ -47,7 +47,7 @@ async function sendMessage(phoneNumber, emojis) {
 
   return client.messages.create({
     body: `Your Authmoji sequence:
-${emojis.join()}`,
+${emojis.join('')}`,
     from: '+17372739944',
     to: `+1${phoneNumber}`,
   });
