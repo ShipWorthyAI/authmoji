@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 
-export async function getStaticProps(context: GetStaticPropsContext) {
+export async function getServerSideProps(context: GetStaticPropsContext) {
   const tel = context.params.tel;
   const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`);
   const data = await res.json();
@@ -21,19 +21,11 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   }
 
   return {
-    revalidate: 1,
     props: {
       tel,
       sequence: data.sequence || '',
       answerLength: data.answer_length,
     },
-  };
-}
-
-export async function getStaticPaths() {
-  return {
-    paths: [],
-    fallback: 'blocking',
   };
 }
 
