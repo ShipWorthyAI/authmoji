@@ -7,6 +7,7 @@ import { Card } from '../components/Card';
 
 export default function IndexPage() {
   const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState('');
   const [phoneNumber, setPhoneNumber] = React.useState('');
   const sanitizedNumber = phoneNumber.replace(/[^0-9]/g, '');
@@ -14,18 +15,21 @@ export default function IndexPage() {
 
   const onSubmit = async () => {
     console.log('Submit', sanitizedNumber);
+    setIsSubmitting(true);
 
-    const response = await fetch(`/api/sequence/${sanitizedNumber}`, { method: 'put' });
-    if (response.ok) {
-      router.push(`/verify/${sanitizedNumber}`);
-    } else {
-      try {
+    try {
+      const response = await fetch(`/api/sequence/${sanitizedNumber}`, { method: 'put' });
+      if (response.ok) {
+        router.push(`/verify/${sanitizedNumber}`);
+      } else {
         const data = await response.json();
         setError(data.message);
-      } catch (error) {
-        setError(response.statusText);
       }
+    } catch (error) {
+      setError(error.message);
     }
+
+    setIsSubmitting(false);
   };
 
   return (
@@ -61,7 +65,7 @@ export default function IndexPage() {
         {error && <div className="mt-6 text-red-500">{error}</div>}
 
         <Button className="mt-6" disabled={!isValid} onClick={onSubmit}>
-          Submit
+          {isSubmitting ? 'Sending...' : 'Submit'}
         </Button>
       </Card>
     </div>

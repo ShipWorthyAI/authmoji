@@ -88,11 +88,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log('Failed! Attempts:', tel, updatedSequence.attempts);
 
       const remaining = Number(process.env.MAX_ATTEMPTS) - updatedSequence.attempts;
-
-      res.status(400).json({
-        ...INCORRECT_SEQUENCE,
-        message: `Wrong order: ${remaining} attempt${remaining === 1 ? '' : 's'} remaining`,
-      });
+      if (remaining) {
+        res.status(400).json({
+          ...INCORRECT_SEQUENCE,
+          message: `Wrong order: ${remaining} attempt${remaining === 1 ? '' : 's'} remaining`,
+        });
+      } else {
+        res.status(400).json(MAX_ATTEMPTS);
+      }
     }
   } else {
     res.status(405).json(METHOD_NOT_ALLOWED);
