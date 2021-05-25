@@ -90,7 +90,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     console.log('Sending text message:', tel);
     // TODO: handle error
-    sendMessage(tel, `Your Authmoji sequence:\n${answer.replace(',', '')}`).catch(console.error);
+    sendMessage(tel, `Your Authmoji sequence:\n${answer.replace(/,/g, '')}`).catch(console.error);
 
     // Return emojis to client
     res.status(200).json({
