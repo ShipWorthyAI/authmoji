@@ -21,6 +21,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   }
 
   return {
+    revalidate: 1,
     props: {
       tel,
       sequence: data.sequence || '',
