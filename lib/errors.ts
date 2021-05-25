@@ -33,3 +33,9 @@ export const INVALID_TEL = {
   code: 'INVALID_TEL',
   message: 'Please provide a valid 10-digit phone number.',
 };
+
+export const TOO_MANY_SEQUENCES = {
+  status: 'Too many sequences',
+  code: 'TOO_MANY_SEQUENCES',
+  message: 'You have requested too many sequences. Please email support@authmoji.com to resolve this issue.',
+};

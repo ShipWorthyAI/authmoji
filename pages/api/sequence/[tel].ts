@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { generateEmojis } from '../../../lib/emojis';
-import { INVALID_TEL, METHOD_NOT_ALLOWED, NOT_FOUND } from '../../../lib/errors';
+import { INVALID_TEL, METHOD_NOT_ALLOWED, NOT_FOUND, TOO_MANY_SEQUENCES } from '../../../lib/errors';
 import prisma from '../../../lib/prisma';
 import { shuffle } from '../../../lib/shuffle';
 import { sendMessage } from '../../../lib/twilio';
@@ -32,6 +32,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log('Invalid tel:', tel);
       return res.status(400).json(INVALID_TEL);
     }
+
+    try {
+      const user = await prisma.user.findUnique({
+        where: {
+          tel,
+        },
+      });
+      if (user && user.sequences >= Number(process.env.MAX_SEQUENCES)) {
+        return res.status(429).json(TOO_MANY_SEQUENCES);
+      }
+    } catch {}
 
     // Generate emojis
     const emojis = generateEmojis(Number(process.env.SEQUENCE_LENGTH));

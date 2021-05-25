@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 
 export default function IndexPage() {
   const router = useRouter();
-  const [, setError] = React.useState('');
+  const [error, setError] = React.useState('');
   const [phoneNumber, setPhoneNumber] = React.useState('');
   const sanitizedNumber = phoneNumber.replace(/[^0-9]/g, '');
   const isValid = sanitizedNumber.length === 10;
@@ -19,7 +19,12 @@ export default function IndexPage() {
     if (response.ok) {
       router.push(`/verify/${sanitizedNumber}`);
     } else {
-      setError(response.statusText);
+      try {
+        const data = await response.json();
+        setError(data.message);
+      } catch (error) {
+        setError(response.statusText);
+      }
     }
   };
 
@@ -52,6 +57,8 @@ export default function IndexPage() {
             }}
           />
         </div>
+
+        {error && <div className="mt-6 text-red-500">{error}</div>}
 
         <Button className="mt-6" disabled={!isValid} onClick={onSubmit}>
           Submit
