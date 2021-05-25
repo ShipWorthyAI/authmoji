@@ -7,11 +7,11 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 
 export async function getStaticProps(context: GetStaticPropsContext) {
-  const phoneNumber = context.params.tel;
-  const res = await fetch(`${process.env.HOST}/api/verify/${phoneNumber}`);
+  const tel = context.params.tel;
+  const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`);
   const data = await res.json();
 
-  if (!data || !data.emojis.length) {
+  if (!res.ok || !data || !data.sequence.length || data.attempts >= 2) {
     return {
       redirect: {
         destination: '/',
@@ -22,8 +22,9 @@ export async function getStaticProps(context: GetStaticPropsContext) {
 
   return {
     props: {
-      phoneNumber,
-      emojis: data.emojis || [],
+      tel,
+      sequence: data.sequence || '',
+      answerLength: data.answer_length,
     },
   };
 }
@@ -35,7 +36,8 @@ export async function getStaticPaths() {
   };
 }
 
-export default function VerifyPage({ phoneNumber, emojis }) {
+export default function VerifyPage({ tel, sequence, answerLength }) {
+  const emojis = sequence.split(',');
   const router = useRouter();
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
   const [error, setError] = React.useState('');
@@ -44,17 +46,18 @@ export default function VerifyPage({ phoneNumber, emojis }) {
     console.log('Submit', selectedEmojis);
 
     try {
-      const res = await fetch(`/api/verify/${phoneNumber}`, {
+      const res = await fetch(`/api/verify/${tel}`, {
         method: 'POST',
         body: JSON.stringify({
-          emojis: selectedEmojis,
+          sequence: selectedEmojis.join(','),
         }),
       });
       const data = await res.json();
       if (res.ok) {
         router.push('/success');
       } else {
-        throw new Error(data.message);
+        setError(data.message);
+        setSelectedEmojis([]);
       }
     } catch (error) {
       setError(error.message);
@@ -82,7 +85,7 @@ export default function VerifyPage({ phoneNumber, emojis }) {
                     if (selectedEmojis.indexOf(emoji) === selectedEmojis.length - 1) {
                       setSelectedEmojis(selectedEmojis.filter(e => e !== emoji));
                     }
-                  } else if (selectedEmojis.length < 6) {
+                  } else if (selectedEmojis.length < answerLength) {
                     setSelectedEmojis(selectedEmojis.concat(emoji));
                   }
                 }}
@@ -101,7 +104,7 @@ export default function VerifyPage({ phoneNumber, emojis }) {
 
         {error && <div className="mt-6 text-red-500">{error}</div>}
 
-        <Button className="mt-6" disabled={selectedEmojis.length !== 6} onClick={onSubmit}>
+        <Button className="mt-6" disabled={selectedEmojis.length !== answerLength} onClick={onSubmit}>
           Submit
         </Button>
       </Card>

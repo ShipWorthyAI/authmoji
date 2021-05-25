@@ -15,11 +15,10 @@ export default function IndexPage() {
   const onSubmit = async () => {
     console.log('Submit', sanitizedNumber);
 
-    const response = await fetch(`/api/auth/${sanitizedNumber}`, { method: 'post' });
+    const response = await fetch(`/api/sequence/${sanitizedNumber}`, { method: 'put' });
     if (response.ok) {
       router.push(`/verify/${sanitizedNumber}`);
     } else {
-      console.log(response.statusText);
       setError(response.statusText);
     }
   };

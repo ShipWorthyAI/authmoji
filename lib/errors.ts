@@ -1,0 +1,35 @@
+export const NOT_FOUND = {
+  status: 'Not Found',
+  code: 'NOT_FOUND',
+  message: 'An Authmoji sequence does not exist for this number yet.',
+};
+
+export const MAX_ATTEMPTS = {
+  status: 'Too many attempts',
+  code: 'MAX_ATTEMPTS',
+  message: 'No attempts remaining. Please resend your code.',
+};
+
+export const INCORRECT_SEQUENCE = {
+  status: 'Incorrect sequence',
+  code: 'INCORRECT_SEQUENCE',
+  message: 'Wrong order. Please try again.',
+};
+
+export const SUCCESS = {
+  status: 'Success',
+  code: 'SUCCESS',
+  message: 'Success',
+};
+
+export const METHOD_NOT_ALLOWED = {
+  status: 'Not allowed',
+  code: 'METHOD_NOT_ALLOWED',
+  message: 'Method not allowed',
+};
+
+export const INVALID_TEL = {
+  status: 'Invalid telephone number',
+  code: 'INVALID_TEL',
+  message: 'Please provide a valid 10-digit phone number.',
+};
