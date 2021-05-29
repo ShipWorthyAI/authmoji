@@ -1,8 +1,13 @@
 import '../css/index.css';
 
 import Head from 'next/head';
+import * as React from 'react';
 
 function App({ Component, pageProps }) {
+  React.useEffect(() => console.info('Follow us on Twitter, https://twitter.com/authmoji'), []);
+
+  const getLayout = Component.getLayout || (page => page);
+
   return (
     <div>
       <Head>
@@ -15,7 +20,7 @@ function App({ Component, pageProps }) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Head>
 
-      <Component {...pageProps} />
+      {getLayout(<Component {...pageProps}></Component>, pageProps)}
     </div>
   );
 }

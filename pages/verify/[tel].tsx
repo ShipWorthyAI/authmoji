@@ -1,4 +1,4 @@
-import cn from 'classnames';
+import cn from 'clsx';
 import { GetStaticPropsContext } from 'next';
 import { useRouter } from 'next/router';
 import * as React from 'react';
@@ -51,7 +51,7 @@ export default function VerifyPage({ tel, sequence, answerLength }) {
       const data = await res.json();
       if (res.ok) {
         setError('');
-        router.push('/success');
+        router.push('/dashboard');
       } else {
         setSelectedEmojis([]);
 
@@ -91,18 +91,18 @@ export default function VerifyPage({ tel, sequence, answerLength }) {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col items-center justify-center space-y-12 select-none font-sans antialiased">
+    <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
       <Card emoji="🔑" title="Two-Step Authentication" subtitle="Tap the emojis in the order they were texted to you.">
         {isMaxAttempts ? (
-          <div className="mt-8 w-72 border bg-red-50 text-center rounded-xl p-5">
+          <div className="p-5 mt-8 text-center border w-72 bg-red-50 rounded-xl">
             <div className="text-5xl">🚫</div>
-            <div className="text-sm mt-2">
+            <div className="mt-2 text-sm">
               <div>Too many attempts.</div>
               <div>Request a new sequence.</div>
             </div>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-4 gap-4 w-72">
+          <div className="grid grid-cols-4 gap-4 mt-8 w-72">
             {emojis.map((emoji, key) => {
               return (
                 <div
@@ -127,7 +127,7 @@ export default function VerifyPage({ tel, sequence, answerLength }) {
                   <div>{emoji}</div>
 
                   {selectedEmojis.includes(emoji) && (
-                    <div className="absolute bg-blue-500 text-white text-sm -bottom-1 -right-1 h-6 w-6 font-bold text-center rounded pr-1 pb-1">
+                    <div className="absolute w-6 h-6 pb-1 pr-1 text-sm font-bold text-center text-white bg-blue-500 rounded -bottom-1 -right-1">
                       {selectedEmojis.indexOf(emoji) + 1}
                     </div>
                   )}

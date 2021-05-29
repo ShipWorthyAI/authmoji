@@ -1,4 +1,4 @@
-import cn from 'classnames';
+import cn from 'clsx';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
@@ -33,7 +33,7 @@ export default function IndexPage() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col items-center justify-center space-y-12 select-none font-sans antialiased">
+    <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
       <Card emoji="🔑" title="Enter your phone number" subtitle="You'll receive a text">
         <div className="mt-8 w-72">
           <input
