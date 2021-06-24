@@ -1,8 +1,44 @@
 import { Transition } from '@headlessui/react';
+import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 import { Fragment, useState } from 'react';
 
+import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
+
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  const token = context.req.cookies.authmojiToken;
+
+  if (!token) {
+    return {
+      redirect: {
+        destination: '/',
+        permanent: false,
+      },
+    };
+  }
+
+  const res = await fetch(`${process.env.HOST}/api/accounts`, {
+    method: 'get',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const accounts = await res.json();
+  if (!res.ok || !accounts.length) {
+    return {
+      redirect: {
+        destination: '/setup',
+        permanent: false,
+      },
+    };
+  }
+
+  return {
+    props: {
+      token,
+      accounts,
+    },
+  };
+}
 
 function SuccessDialog() {
   let [isOpen, setIsOpen] = useState(false);
@@ -68,7 +104,11 @@ function SuccessDialog() {
   );
 }
 
-export default function Dashboard() {
+export default function Dashboard({ token, accounts }) {
+  if (!token) {
+    return <Loading />;
+  }
+
   return (
     <div>
       <SuccessDialog />
@@ -76,7 +116,9 @@ export default function Dashboard() {
       <div className="flex items-center mb-2 sm:mb-3 sm:justify-between">
         <div className="flex-1 min-w-0 mb-1">
           <h1 className="mt-1 text-3xl font-bold text-gray-800">Dashboard</h1>
-          <div className="items-center self-center hidden mt-1 space-x-2 text-gray-700 sm:flex">authmoji.com</div>
+          <div className="items-center self-center hidden mt-1 space-x-2 text-gray-700 sm:flex">
+            {accounts[0].email}
+          </div>
         </div>
 
         <div aria-expanded="false">

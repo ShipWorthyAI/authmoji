@@ -4,6 +4,12 @@ export const NOT_FOUND = {
   message: 'An Authmoji sequence does not exist for this number yet.',
 };
 
+export const NOT_AUTHORIZED = {
+  status: 'Not Authorized',
+  code: 'NOT_AUTHORIZED',
+  message: 'Login required.',
+};
+
 export const MAX_ATTEMPTS = {
   status: 'Too many attempts',
   code: 'MAX_ATTEMPTS',
@@ -38,4 +44,10 @@ export const TOO_MANY_SEQUENCES = {
   status: 'Too many sequences',
   code: 'TOO_MANY_SEQUENCES',
   message: 'You have requested too many sequences. Please email support@authmoji.com to resolve this issue.',
+};
+
+export const BAD_REQUEST = {
+  status: 'Bad request',
+  code: 'BAD_REQUEST',
+  message: 'Bad request.',
 };

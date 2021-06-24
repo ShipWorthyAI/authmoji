@@ -1,0 +1,68 @@
+import jwt, { JwtPayload } from 'jsonwebtoken';
+import { NextApiRequest, NextApiResponse } from 'next';
+
+import { setCookie } from './cookie';
+
+export const JWT_TOKEN_NAME = process.env.JWT_TOKEN_NAME || 'authmojiToken';
+
+export type AuthmojiToken = {
+  userId: number;
+  tel: string;
+  email?: string;
+} & JwtPayload;
+
+export const expiresIn = 7 * 24 * 60 * 60 * 1000; // 7 days;
+
+export const verifyToken = (req: NextApiRequest): AuthmojiToken | null => {
+  const token = req.headers.authorization?.split(' ')[1];
+
+  try {
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+    if (typeof decodedToken === 'string') {
+      // Malformed token
+      console.log('lib/jwt/verifyToken malformed token', decodedToken);
+      return null;
+    }
+
+    return decodedToken as AuthmojiToken;
+  } catch (error) {
+    console.log('lib/jwt/verifyToken error', error);
+    return null;
+  }
+};
+
+export const signToken = user => {
+  return jwt.sign(
+    {
+      userId: user.id,
+      tel: user.tel,
+      email: user.email,
+    },
+    process.env.JWT_SECRET, // TODO: Maybe use Account secret here?
+    {
+      issuer: 'authmoji',
+      subject: `${user.id}`,
+      expiresIn, // 7 days
+    },
+  );
+};
+
+export const setTokenCookie = (res: NextApiResponse, token: string) => {
+  setCookie(res, JWT_TOKEN_NAME, token, {
+    httpOnly: true,
+    maxAge: expiresIn, // 7 days
+    secure: process.env.NODE_ENV !== 'development',
+    sameSite: 'lax',
+    path: '/',
+  });
+};
+
+export const removeTokenCookie = (res: NextApiResponse) => {
+  setCookie(res, JWT_TOKEN_NAME, '', {
+    httpOnly: true,
+    maxAge: -1, // Expire immediately
+    secure: process.env.NODE_ENV !== 'development',
+    sameSite: 'lax',
+    path: '/',
+  });
+};

@@ -3,6 +3,7 @@ import {
   DocumentTextIcon,
   HomeIcon,
   InformationCircleIcon,
+  LockClosedIcon,
   LogoutIcon,
   SupportIcon,
   UsersIcon,
@@ -12,11 +13,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
-export const SidebarLayout = ({ children }) => {
+export const SidebarLayout = ({ children, accounts }) => {
   return (
     <div className="container flex min-h-screen mx-auto text-gray-500">
       <div className="hidden md:block">
-        <Sidebar />
+        <Sidebar accounts={accounts} />
       </div>
 
       <main className="flex-1 max-w-full p-4 pt-4 pb-20 pl-4 mb:pb-0 md:pt-12 md:pl-8">{children}</main>
@@ -24,12 +25,30 @@ export const SidebarLayout = ({ children }) => {
   );
 };
 
-const Sidebar = () => {
+const Sidebar = ({ accounts }) => {
   return (
     <nav className="sticky top-0 flex flex-col w-40 h-full max-h-screen p-4 text-sm lg:w-56">
       <div className="flex items-center w-full h-10 text-xl font-bold">
         🔑 Auth<span style={{ color: '#3645F5' }}>moji</span>
       </div>
+
+      <button
+        className={cn(
+          'bg-white cursor-pointer duration-150 flex font-medium gap-2 hover:text-gray-900 md:grid mt-2 p-2 pointer-events-none rounded-lg shadow text-gray-900 text-left text-sm transition-all w-full',
+        )}
+        style={{
+          gridTemplateColumns: '20px 1fr',
+        }}
+      >
+        <div
+          className="flex items-center justify-center w-full h-full"
+          style={{ background: 'rgba(57, 69, 236, 0.1)' }}
+        >
+          <LockClosedIcon className="text-gray-600" width="20px" height="20px" />
+        </div>
+
+        <div className="hidden md:inline-block">{accounts ? accounts[0].name : ''}</div>
+      </button>
 
       <div className="grid w-full grid-cols-1 gap-2 my-3 cursor-pointer md:my-10">
         <SidebarItem href="/dashboard" IconComponent={HomeIcon}>

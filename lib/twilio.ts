@@ -6,6 +6,7 @@ export async function sendMessage(tel: string, body: string) {
   const client = Twilio(accountSid, authToken);
 
   if (process.env.NODE_ENV === 'development') {
+    console.log('Not sending message during development');
     return new Promise(res => setTimeout(() => res(true), 5000));
   }
 

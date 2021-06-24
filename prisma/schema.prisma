@@ -11,23 +11,78 @@ generator client {
 }
 
 model EmojiSequence {
-  id            Int      @id @default(autoincrement())
-  tel           String   @unique
+  id            Int    @id @default(autoincrement())
+  tel           String @unique
   sequence      String
   answer        String
   answer_length Int
-  attempts      Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-}
+  attempts      Int    @default(0)
 
-model User {
-  id        Int      @id @default(autoincrement())
-  tel       String   @unique
-  verified  Boolean  @default(false)
-  attempts  Int      @default(0)
-  sequences Int      @default(0)
-  completed Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // accountId     String?
+  // Account Account? @relation(fields: [accountId], references: [id])
+  // @@index([tel, accountId])
 }
+
+// Authmoji's Users
+model User {
+  id Int @id @default(autoincrement())
+
+  tel      String  @unique
+  verified Boolean @default(false)
+
+  attempts  Int @default(0)
+  sequences Int @default(0)
+  completed Int @default(0)
+
+  email         String? @unique
+  emailVerified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Account Account[]
+}
+
+// Billing Accounts
+model Account {
+  id      String @id @default(cuid())
+  name    String
+  ownerId Int
+
+  secret String @unique @default(uuid())
+
+  // totalSequences          Int @default(0)
+  // totalSequencesFailed    Int @default(0)
+  // totalSequencesCompleted Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Owner User @relation(fields: [ownerId], references: [id])
+  // AccountUsers  AccountUsers[]
+  // EmojiSequence EmojiSequence[]
+}
+
+// Team members
+// model AccountMembers {
+
+// }
+
+// End user logins
+// model AccountUsers {
+//   id    Int    @id @default(autoincrement())
+//   accountId String
+
+//   verified  Boolean @default(false)
+//   attempts  Int     @default(0)
+//   sequences Int     @default(0)
+//   completed Int     @default(0)
+
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+
+//   Account Account @relation(fields: [accountId], references: [id])
+// }

@@ -1,9 +1,26 @@
 import cn from 'clsx';
+import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  // If we're already logged in, just go to the dashboard
+  const token = context.req.cookies.authmojiToken;
+  if (token) {
+    return {
+      redirect: {
+        destination: '/dashboard',
+        permanent: false,
+      },
+    };
+  }
+  return {
+    props: {},
+  };
+}
 
 export default function IndexPage() {
   const router = useRouter();
@@ -42,6 +59,8 @@ export default function IndexPage() {
             name="phone"
             pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
             placeholder="xxx-xxx-xxxx"
+            required
+            autoFocus
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
               {
@@ -49,7 +68,6 @@ export default function IndexPage() {
                 'focus:ring focus:ring-blue-400': !isValid,
               },
             )}
-            required
             value={phoneNumber}
             onChange={e => {
               setPhoneNumber(e.currentTarget.value);

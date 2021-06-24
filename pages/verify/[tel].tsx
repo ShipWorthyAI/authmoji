@@ -1,14 +1,25 @@
 import cn from 'clsx';
-import { GetStaticPropsContext } from 'next';
+import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 
-export async function getServerSideProps(context: GetStaticPropsContext) {
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  // If we're already logged in, just go to the dashboard
+  const token = context.req.cookies.authmojiToken;
+  if (token) {
+    return {
+      redirect: {
+        destination: '/dashboard',
+        permanent: false,
+      },
+    };
+  }
+
   const tel = context.params.tel;
-  const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`);
+  const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`, { method: 'put' });
   const data = await res.json();
 
   if (!res.ok || !data || !data.sequence.length || data.attempts >= 2) {
@@ -49,8 +60,10 @@ export default function VerifyPage({ tel, sequence, answerLength }) {
         }),
       });
       const data = await res.json();
+
       if (res.ok) {
         setError('');
+
         router.push('/dashboard');
       } else {
         setSelectedEmojis([]);
