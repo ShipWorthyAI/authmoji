@@ -11,8 +11,23 @@ function App({ Component, pageProps }) {
   return (
     <div>
       <Head>
-        <title>Auth Emoji</title>
-        <meta name="Description" content="Two factor authentication using emojis!" />
+        <title>Authmoji | Two Factor Authentication with Flair</title>
+        <meta
+          name="Description"
+          content="Authmoji delivers a robust API and app that helps you verify and secure users and future proof your business using emoji based two-factor authentication."
+        />
+        <meta property="og:title" content="Authmoji | Two Factor Authentication with Flair" />
+        <meta
+          property="og:description"
+          content="Authmoji delivers a robust API and app that helps you verify and secure users and future proof your business using emoji based two-factor authentication."
+        />
+        <meta
+          property="og:image"
+          content="https://static.tildacdn.com/tild6362-6266-4164-a433-643939616438/Screen_Shot_2021-05-.png"
+        />
+        <meta property="og:url" content="https://authmoji.com" />
+        <meta name="twitter:site" content="@authmoji" />
+
         <link
           rel="icon"
           href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔑</text></svg>"
