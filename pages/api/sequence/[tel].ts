@@ -1,3 +1,4 @@
+import { EmojiSequence } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { generateEmojis } from '../../../lib/emojis';
@@ -66,6 +67,23 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   } catch {}
 
+  try {
+    const existingSequence = await prisma.emojiSequence.findUnique({
+      where: {
+        tel,
+      },
+    });
+    if (isSequenceValid(existingSequence)) {
+      // We already have a sequence, so let's use it instead of creating a new one
+      return res.status(200).json({
+        sequence: existingSequence.sequence,
+        answer_length: existingSequence.answer_length,
+        attempts: existingSequence.attempts,
+        attempts_remaining: getAttemptsRemaining(existingSequence),
+      });
+    }
+  } catch (error) {}
+
   // Generate emojis
   const emojis = generateEmojis(Number(process.env.SEQUENCE_LENGTH));
 
@@ -119,5 +137,14 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     sequence,
     answer_length: emojiSequence.answer_length,
     attempts: emojiSequence.attempts,
+    attempts_remaining: getAttemptsRemaining(emojiSequence),
   });
+};
+
+const isSequenceValid = (emojiSequence?: EmojiSequence) => {
+  return emojiSequence && emojiSequence.attempts < Number(process.env.MAX_ATTEMPTS || 2);
+};
+
+const getAttemptsRemaining = (emojiSequence: EmojiSequence) => {
+  return Number(process.env.MAX_ATTEMPTS || 2) - emojiSequence.attempts;
 };

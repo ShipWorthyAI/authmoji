@@ -22,7 +22,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`, { method: 'put' });
   const data = await res.json();
 
-  if (!res.ok || !data || !data.sequence.length || data.attempts >= 2) {
+  if (!res.ok || !data || !data.sequence.length || !data.attempts_remaining) {
     return {
       redirect: {
         destination: '/',
@@ -36,15 +36,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       tel,
       sequence: data.sequence || '',
       answerLength: data.answer_length,
+      attempts: data.attempts,
+      attemptsRemaining: data.attempts_remaining,
     },
   };
 }
 
-export default function VerifyPage({ tel, sequence, answerLength }) {
+export default function VerifyPage({ tel, sequence, answerLength, attempts, attemptsRemaining }) {
   const router = useRouter();
   const [emojis, setEmojis] = React.useState(sequence.split(','));
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
-  const [error, setError] = React.useState('');
+  const [error, setError] = React.useState(
+    attempts ? `${attemptsRemaining} attempt${attemptsRemaining === 1 ? '' : 's'} remaining` : '',
+  );
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isMaxAttempts, setIsMaxAttempts] = React.useState(false);
 

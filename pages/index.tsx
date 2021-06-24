@@ -82,7 +82,7 @@ export default function IndexPage() {
 
         {error && <div className="mt-6 text-red-500">{error}</div>}
 
-        <Button className="mt-6" disabled={!isValid} onClick={onSubmit}>
+        <Button className="mt-6" disabled={!isValid || isSubmitting} onClick={onSubmit}>
           {isSubmitting ? 'Sending...' : 'Submit'}
         </Button>
       </Card>
