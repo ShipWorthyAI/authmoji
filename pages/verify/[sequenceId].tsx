@@ -1,3 +1,4 @@
+import { EmojiSequenceStatus } from '@prisma/client';
 import cn from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
@@ -5,24 +6,39 @@ import * as React from 'react';
 
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { getAttemptsRemaining } from '../../lib/emojiSequence';
+import prisma from '../../lib/prisma';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  // If we're already logged in, just go to the dashboard
-  const token = context.req.cookies.authmojiToken;
-  if (token) {
-    return {
-      redirect: {
-        destination: '/dashboard',
-        permanent: false,
-      },
-    };
+  const sequenceId =
+    typeof context.query.sequenceId === 'string' ? context.query.sequenceId : context.query.sequenceId[0];
+
+  const maybePhoneNumber = parseInt(sequenceId);
+  if (!isNaN(maybePhoneNumber)) {
+    const response = await fetch(`${process.env.HOST}/api/sequence/${sequenceId}`, {
+      method: 'post',
+      headers: { authorization: process.env.AUTHMOJI_SECRET },
+    });
+
+    if (response.ok) {
+      const props = await response.json();
+      return {
+        props,
+      };
+    } else {
+      return {
+        redirect: {
+          destination: '/',
+          permanent: false,
+        },
+      };
+    }
   }
 
-  const tel = context.params.tel;
-  const res = await fetch(`${process.env.HOST}/api/sequence/${tel}`, { method: 'put' });
-  const data = await res.json();
-
-  if (!res.ok || !data || !data.sequence.length || !data.attempts_remaining) {
+  const emojiSequence = await prisma.emojiSequence.findUnique({
+    where: { id: sequenceId },
+  });
+  if (!emojiSequence) {
     return {
       redirect: {
         destination: '/',
@@ -31,18 +47,43 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
+  if (emojiSequence.status !== EmojiSequenceStatus.PENDING) {
+    if (emojiSequence.accountId) {
+      const account = await prisma.account.findUnique({
+        where: { id: emojiSequence.accountId },
+      });
+
+      return {
+        redirect: {
+          destination: account.callbackUrl || 'https://authmoji.com',
+          permanent: false,
+        },
+      };
+    } else {
+      return {
+        redirect: {
+          destination: '/',
+          permanent: false,
+        },
+      };
+    }
+  }
+
+  const attemptsRemaining = getAttemptsRemaining(emojiSequence);
+
   return {
     props: {
-      tel,
-      sequence: data.sequence || '',
-      answerLength: data.answer_length,
-      attempts: data.attempts,
-      attemptsRemaining: data.attempts_remaining,
+      sequenceId: emojiSequence.id,
+      sequence: emojiSequence.sequence,
+      answerLength: emojiSequence.answer_length,
+      attempts: emojiSequence.attempts,
+      attemptsRemaining,
+      tel: emojiSequence.tel,
     },
   };
 }
 
-export default function VerifyPage({ tel, sequence, answerLength, attempts, attemptsRemaining }) {
+export default function VerifyPage({ sequenceId, sequence, answerLength, attempts, attemptsRemaining, tel }) {
   const router = useRouter();
   const [emojis, setEmojis] = React.useState(sequence.split(','));
   const [selectedEmojis, setSelectedEmojis] = React.useState([]);
@@ -50,15 +91,15 @@ export default function VerifyPage({ tel, sequence, answerLength, attempts, atte
     attempts ? `${attemptsRemaining} attempt${attemptsRemaining === 1 ? '' : 's'} remaining` : '',
   );
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isMaxAttempts, setIsMaxAttempts] = React.useState(false);
+  const [isMaxAttempts, setIsMaxAttempts] = React.useState(!attemptsRemaining);
 
   const onSubmit = async () => {
     setIsSubmitting(true);
     console.log('Submit', selectedEmojis);
 
     try {
-      const res = await fetch(`/api/verify/${tel}`, {
-        method: 'POST',
+      const res = await fetch(`/api/verify/${sequenceId}`, {
+        method: 'PUT',
         body: JSON.stringify({
           sequence: selectedEmojis.join(','),
         }),
@@ -68,7 +109,12 @@ export default function VerifyPage({ tel, sequence, answerLength, attempts, atte
       if (res.ok) {
         setError('');
 
-        router.push('/dashboard');
+        if (data.redirect) {
+          router.replace(data.redirect);
+        } else {
+          router.push('/dashboard');
+        }
+
       } else {
         setSelectedEmojis([]);
 
@@ -90,7 +136,7 @@ export default function VerifyPage({ tel, sequence, answerLength, attempts, atte
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`/api/sequence/${tel}`, { method: 'put' });
+      const response = await fetch(`/api/sequence/${tel}`, { method: 'post' });
       const data = await response.json();
       if (response.ok) {
         setError('');

@@ -38,7 +38,7 @@ export const signToken = user => {
       tel: user.tel,
       email: user.email,
     },
-    process.env.JWT_SECRET, // TODO: Maybe use Account secret here?
+    process.env.JWT_SECRET,
     {
       issuer: 'authmoji',
       subject: `${user.id}`,

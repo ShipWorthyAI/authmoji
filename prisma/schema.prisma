@@ -11,19 +11,21 @@ generator client {
 }
 
 model EmojiSequence {
-  id            Int    @id @default(autoincrement())
-  tel           String @unique
+  id            String @id @default(cuid())
+  tel           String
   sequence      String
   answer        String
   answer_length Int
   attempts      Int    @default(0)
 
+  status EmojiSequenceStatus @default(PENDING)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // accountId     String?
-  // Account Account? @relation(fields: [accountId], references: [id])
-  // @@index([tel, accountId])
+  accountId String?
+  Account   Account? @relation(fields: [accountId], references: [id])
+  @@index([tel, accountId])
 }
 
 // Authmoji's Users
@@ -52,18 +54,19 @@ model Account {
   name    String
   ownerId Int
 
-  secret String @unique @default(uuid())
+  secret      String  @unique @default(uuid())
+  callbackUrl String? @unique
 
-  // totalSequences          Int @default(0)
-  // totalSequencesFailed    Int @default(0)
-  // totalSequencesCompleted Int @default(0)
+  totalSequences          Int @default(0)
+  totalSequencesFailed    Int @default(0)
+  totalSequencesCompleted Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  Owner User @relation(fields: [ownerId], references: [id])
+  Owner         User            @relation(fields: [ownerId], references: [id])
   // AccountUsers  AccountUsers[]
-  // EmojiSequence EmojiSequence[]
+  EmojiSequence EmojiSequence[]
 }
 
 // Team members
@@ -86,3 +89,9 @@ model Account {
 
 //   Account Account @relation(fields: [accountId], references: [id])
 // }
+
+enum EmojiSequenceStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}

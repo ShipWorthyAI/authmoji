@@ -51,3 +51,15 @@ export const BAD_REQUEST = {
   code: 'BAD_REQUEST',
   message: 'Bad request.',
 };
+
+export const INVALID_API_KEY = {
+  status: 'Invalid API key',
+  code: 'INVALID_API_KEY',
+  message: 'The API key you provided is not valid.',
+};
+
+export const PAYMENT_REQUIRED = {
+  status: 'Payment required',
+  code: 'PAYMENT_REQUIRED',
+  message: 'Please sign up for a paid plan to increase your limits.',
+};

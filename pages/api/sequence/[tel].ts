@@ -1,89 +1,63 @@
-import { EmojiSequence } from '@prisma/client';
+import { Account, EmojiSequenceStatus } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { generateEmojis } from '../../../lib/emojis';
-import { INVALID_TEL, METHOD_NOT_ALLOWED, NOT_FOUND, TOO_MANY_SEQUENCES } from '../../../lib/errors';
+import { getAttemptsRemaining, isSequenceValid } from '../../../lib/emojiSequence';
+import {
+  INVALID_API_KEY,
+  INVALID_TEL,
+  METHOD_NOT_ALLOWED,
+  // NOT_AUTHORIZED,
+  PAYMENT_REQUIRED,
+  TOO_MANY_SEQUENCES,
+} from '../../../lib/errors';
 import prisma from '../../../lib/prisma';
 import { shuffle } from '../../../lib/shuffle';
 import { sendMessage } from '../../../lib/twilio';
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method === 'GET') {
-    return handleGET(req, res);
-  } else if (req.method === 'PUT') {
-    return handlePUT(req, res);
+  if (req.method === 'POST') {
+    return handlePOST(req, res);
   } else {
     res.status(405).json(METHOD_NOT_ALLOWED);
     res.end();
   }
 }
 
-/**
- * Get current sequence for a given tel
- */
-const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
-  // Get number param
-  const { tel: phoneNumber } = req.query;
-  const tel = typeof phoneNumber === 'string' ? phoneNumber : phoneNumber.join();
-
-  try {
-    const emojiSequence = await prisma.emojiSequence.findUnique({
-      where: {
-        tel,
-      },
-    });
-
-    res.status(200).json({
-      sequence: emojiSequence.sequence,
-      answer_length: emojiSequence.answer_length,
-      attempts: emojiSequence.attempts,
-    });
-  } catch (error) {
-    res.status(404).json(NOT_FOUND);
-  }
-};
-
-/**
- * Upsert sequence for a given tel
- */
-const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
-  // Get number param
-  const { tel: phoneNumber } = req.query;
-  const tel = typeof phoneNumber === 'string' ? phoneNumber : phoneNumber.join();
-
-  if (!tel || tel.length !== 10) {
-    console.log('Invalid tel:', tel);
-    return res.status(400).json(INVALID_TEL);
+function getAPIKey(req: NextApiRequest): string | null {
+  if (req.headers.authorization && !req.headers.authorization.startsWith('Bearer')) {
+    return req.headers.authorization;
   }
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: {
-        tel,
-      },
-    });
-    if (user && user.sequences >= Number(process.env.MAX_SEQUENCES)) {
-      return res.status(429).json(TOO_MANY_SEQUENCES);
-    }
-  } catch {}
+  return null;
+}
 
-  try {
-    const existingSequence = await prisma.emojiSequence.findUnique({
-      where: {
-        tel,
-      },
-    });
-    if (isSequenceValid(existingSequence)) {
-      // We already have a sequence, so let's use it instead of creating a new one
-      return res.status(200).json({
-        sequence: existingSequence.sequence,
-        answer_length: existingSequence.answer_length,
-        attempts: existingSequence.attempts,
-        attempts_remaining: getAttemptsRemaining(existingSequence),
-      });
-    }
-  } catch (error) {}
+function getEmojiSequence(tel: string, accountId?: string) {
+  let where;
 
+  if (accountId) {
+    where = {
+      tel,
+      accountId,
+      status: EmojiSequenceStatus.PENDING,
+    };
+  } else {
+    where = {
+      tel,
+      status: EmojiSequenceStatus.PENDING,
+    };
+  }
+
+  return prisma.emojiSequence.findFirst({
+    where,
+
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+}
+
+function createEmojiSequence(tel: string, accountId?: string) {
   // Generate emojis
   const emojis = generateEmojis(Number(process.env.SEQUENCE_LENGTH));
 
@@ -94,57 +68,141 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   // Reshuffle emojis to randomize the sequence order
   const sequence = shuffle(emojis).join(',');
 
-  // Upsert into DB
-  console.log('New sequence:', { tel, sequence, answer });
-  const emojiSequence = await prisma.emojiSequence.upsert({
-    where: {
-      tel,
-    },
-    update: {
-      sequence,
-      answer,
-      answer_length,
-      attempts: 0,
-    },
-    create: {
+  return prisma.emojiSequence.create({
+    data: {
+      accountId,
       tel,
       sequence,
       answer,
       answer_length,
     },
   });
-  await prisma.user.upsert({
-    where: {
-      tel,
-    },
-    update: {
-      sequences: {
-        increment: 1,
+}
+
+function isAccountOverFreeLimit(account: Account) {
+  // TODO: should we reset this check every month? Should we flag the account then they're over?
+  return account.totalSequences >= Number(process.env.MAX_FREE_SEQUENCES);
+}
+
+/**
+ * Upsert sequence for a given tel
+ */
+const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const apiKey = getAPIKey(req);
+  console.log('Handling request for api key', apiKey);
+
+  // TODO: Handle internal requests
+  // if (!apiKey) {
+  //   return res.status(401).json(NOT_AUTHORIZED);
+  // }
+
+  // Get number param
+  const { tel: phoneNumber } = req.query;
+  const tel = typeof phoneNumber === 'string' ? phoneNumber : phoneNumber.join();
+  if (!tel || tel.length !== 10) {
+    console.log('Invalid tel:', tel);
+    return res.status(400).json(INVALID_TEL);
+  }
+
+  // TODO: need to figure out how to handle internal requests instead of allowing no api key
+  // Request is coming from us, so don't set accountId
+  const isInternalRequest = apiKey === process.env.AUTHMOJI_SECRET || !apiKey;
+  let account;
+
+  if (isInternalRequest) {
+    const user = await prisma.user.findUnique({
+      where: {
+        tel,
       },
-    },
-    create: {
-      tel,
-      sequences: 1,
-    },
-  });
+    });
+
+    // Prevent users from spamming us
+    // TODO: should probably black list these IP addresses
+    if (user && user.sequences >= Number(process.env.MAX_SEQUENCES)) {
+      console.log('User is over their limit', user);
+      return res.status(429).json(TOO_MANY_SEQUENCES);
+    }
+
+    console.log('Handling internal request for user', user);
+  } else {
+    account = await prisma.account.findUnique({
+      where: {
+        secret: apiKey,
+      },
+    });
+
+    // Return if we can't find an account
+    if (!account) {
+      return res.status(401).json(INVALID_API_KEY);
+    }
+
+    // Check if account is over the free limit
+    if (isAccountOverFreeLimit(account)) {
+      console.log('Account is over their limit', account);
+      return res.status(402).json(PAYMENT_REQUIRED);
+    }
+
+    console.log('Sequence started for account', account);
+  }
+
+  const existingSequence = await getEmojiSequence(tel, account?.id);
+  if (isSequenceValid(existingSequence)) {
+    console.log('Found existing sequence', existingSequence);
+    // We already have a sequence, so let's use it instead of creating a new one
+    return res.status(200).json({
+      sequenceId: existingSequence.id,
+      sequence: existingSequence.sequence,
+      answerLength: existingSequence.answer_length,
+      attempts: existingSequence.attempts,
+      attemptsRemaining: getAttemptsRemaining(existingSequence),
+      tel: existingSequence.tel,
+    });
+  }
+
+  const newSequence = await createEmojiSequence(tel, account?.id);
+  console.log('Created a new sequence', newSequence);
 
   console.log('Sending text message:', tel);
   // TODO: Handle error
-  await sendMessage(tel, `Your Authmoji sequence:\n${answer.replace(/,/g, '')}`);
+  await sendMessage(tel, `Your Authmoji sequence:\n${newSequence.answer.replace(/,/g, '')}`);
+
+  if (isInternalRequest) {
+    // Update the user
+    await prisma.user.upsert({
+      where: {
+        tel,
+      },
+      update: {
+        sequences: {
+          increment: 1,
+        },
+      },
+      create: {
+        tel,
+        sequences: 1,
+      },
+    });
+  } else {
+    // Update the account
+    await prisma.account.update({
+      where: {
+        id: account.id,
+      },
+      data: {
+        totalSequences: {
+          increment: 1,
+        },
+      },
+    });
+  }
 
   // Return emojis to client
   res.status(200).json({
-    sequence,
-    answer_length: emojiSequence.answer_length,
-    attempts: emojiSequence.attempts,
-    attempts_remaining: getAttemptsRemaining(emojiSequence),
+    sequenceId: newSequence.id,
+    sequence: newSequence.sequence,
+    answerLength: newSequence.answer_length,
+    attempts: newSequence.attempts,
+    attemptsRemaining: getAttemptsRemaining(newSequence),
+    tel: newSequence.tel,
   });
-};
-
-const isSequenceValid = (emojiSequence?: EmojiSequence) => {
-  return emojiSequence && emojiSequence.attempts < Number(process.env.MAX_ATTEMPTS || 2);
-};
-
-const getAttemptsRemaining = (emojiSequence: EmojiSequence) => {
-  return Number(process.env.MAX_ATTEMPTS || 2) - emojiSequence.attempts;
 };
