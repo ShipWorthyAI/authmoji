@@ -54,6 +54,7 @@ model Account {
   name    String
   ownerId Int
 
+  domain      String  @unique
   secret      String  @unique @default(uuid())
   callbackUrl String? @unique
 
