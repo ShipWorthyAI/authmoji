@@ -32,8 +32,9 @@ export default function SetupAccountPage({ token }) {
   const [error, setError] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [accountName, setAccountName] = React.useState('');
+  const [accountDomain, setAccountDomain] = React.useState('');
   const isValidEmail = email && isEmailValid(email);
-  const isValid = isValidEmail && accountName;
+  const isValid = isValidEmail && accountName && accountDomain;
 
   const onSubmit = async () => {
     setIsSubmitting(true);
@@ -44,6 +45,7 @@ export default function SetupAccountPage({ token }) {
         body: JSON.stringify({
           email,
           name: accountName,
+          domain: accountDomain,
         }),
         headers: {
           Authorization: `Bearer ${token}`,
@@ -65,13 +67,13 @@ export default function SetupAccountPage({ token }) {
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🏁" title="Finish Account Setup" subtitle="Provide your company name and email">
+      <Card emoji="🏁" title="Finish Account Setup" subtitle="Provide your company name, email, and domain">
         <div className="mt-8 w-72">
           <input
             type="text"
             id="name"
             name="name"
-            placeholder="My Company"
+            placeholder="Company name"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
               {
@@ -96,7 +98,7 @@ export default function SetupAccountPage({ token }) {
             type="email"
             id="email"
             name="email"
-            placeholder="me@mycompany.com"
+            placeholder="Email"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
               {
@@ -108,6 +110,30 @@ export default function SetupAccountPage({ token }) {
             value={email}
             onChange={e => {
               setEmail(e.currentTarget.value);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                onSubmit();
+              }
+            }}
+          />
+
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Website domain"
+            className={cn(
+              'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
+              {
+                'focus:ring focus:ring-green-400': accountDomain,
+                'focus:ring focus:ring-blue-400': !accountDomain,
+              },
+            )}
+            required
+            value={accountDomain}
+            onChange={e => {
+              setAccountDomain(e.currentTarget.value);
             }}
             onKeyDown={e => {
               if (e.key === 'Enter') {

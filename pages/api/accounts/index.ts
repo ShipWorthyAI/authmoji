@@ -1,6 +1,13 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { BAD_REQUEST, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, NOT_FOUND, SUCCESS } from '../../../lib/errors';
+import {
+  BAD_REQUEST,
+  INTERNAL_ERROR,
+  METHOD_NOT_ALLOWED,
+  NOT_AUTHORIZED,
+  NOT_FOUND,
+  SUCCESS,
+} from '../../../lib/errors';
 import { AuthmojiToken, removeTokenCookie, verifyToken } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
 
@@ -22,6 +29,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 }
 
 const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+  const user = await prisma.user.findMany({ where: { id: token.userId } });
+  if (!user) {
+    res.status(404).json(NOT_FOUND);
+  }
+
   const accounts = await prisma.account.findMany({ where: { ownerId: token.userId } });
   if (!accounts) {
     res.status(404).json(NOT_FOUND);
@@ -32,14 +44,16 @@ const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: Auth
       return {
         id: account.id,
         name: account.name,
-        email: token.email,
+        domain: account.domain,
+        callbackUrl: account.callbackUrl,
+        email: user.email,
       };
     }),
   );
 };
 
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
-  const { email, name } = JSON.parse(req.body);
+  const { email, name, domain } = JSON.parse(req.body);
 
   if (!email) {
     return res.status(400).json({
@@ -55,23 +69,36 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
     });
   }
 
-  console.log(token);
+  if (!domain) {
+    return res.status(400).json({
+      ...BAD_REQUEST,
+      message: 'Website domain is required.',
+    });
+  }
 
-  const user = await prisma.user.update({
-    where: {
-      id: token.userId,
-    },
-    data: {
-      email,
-
-      Account: {
-        create: {
-          name,
-        },
+  try {
+    const user = await prisma.user.update({
+      where: {
+        id: token.userId,
       },
-    },
-  });
-  console.log('Successfully created an account', user);
+      data: {
+        email,
+      },
+    });
+    const account = await prisma.account.create({
+      data: {
+        name,
+        domain, // TODO: need to sanitize this domain
+        ownerId: user.id,
+      },
+    });
 
-  return res.status(201).json(SUCCESS);
+    console.log('Successfully created an account', { user, account });
+
+    return res.status(201).json(SUCCESS);
+  } catch (error) {
+    console.log('Error creating account', { error, body: req.body });
+
+    return res.status(500).json(INTERNAL_ERROR);
+  }
 };
