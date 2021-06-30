@@ -63,3 +63,9 @@ export const PAYMENT_REQUIRED = {
   code: 'PAYMENT_REQUIRED',
   message: 'Please sign up for a paid plan to increase your limits.',
 };
+
+export const INTERNAL_ERROR = {
+  status: 'Something went wrong',
+  code: 'INTERNAL_ERROR',
+  message: 'Something went wrong. Please try again.',
+};
