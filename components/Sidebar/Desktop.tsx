@@ -4,11 +4,9 @@ import { Account } from '@prisma/client';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { Fragment } from 'react';
-import useSWR from 'swr';
 
 import { useUser } from '../../hooks/useUser';
 import AccountSelect from '../AccountSelect';
-import { useToken } from '../TokenContext';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
@@ -90,10 +88,13 @@ function UserMenu() {
           <Menu.Button className="w-full">
             <div className="flex items-center p-4 text-left">
               <div className="text-2xl">😄</div>
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{user.name || user.email}</p>
+              <div className="ml-3 overflow-hidden">
+                <p className="text-sm font-medium text-gray-700 truncate group-hover:text-gray-900">
+                  {user.name || user.email}
+                </p>
+
                 {user.name && (
-                  <p className="text-xs font-medium text-gray-500 group-hover:text-gray-700">{user.email}</p>
+                  <p className="text-xs font-medium text-gray-500 truncate group-hover:text-gray-700">{user.email}</p>
                 )}
               </div>
             </div>
@@ -111,7 +112,7 @@ function UserMenu() {
           >
             <Menu.Items
               static
-              className="absolute z-50 w-56 mt-2 origin-bottom bg-white rounded-md shadow-lg bottom-3 ring-1 ring-black ring-opacity-5 focus:outline-none"
+              className="absolute z-50 w-56 mt-2 origin-bottom bg-white divide-y divide-gray-100 rounded-md shadow-lg bottom-3 ring-1 ring-black ring-opacity-5 focus:outline-none"
               style={{ left: '230px' }}
             >
               <div className="py-1">
@@ -160,7 +161,9 @@ function UserMenu() {
                     </a>
                   )}
                 </Menu.Item>
+              </div>
 
+              <div className="py-1">
                 <Link href="/logout">
                   <Menu.Item>
                     {({ active }) => (
