@@ -157,6 +157,16 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       attemptsRemaining: getAttemptsRemaining(existingSequence),
       tel: existingSequence.tel,
     });
+  } else if (existingSequence) {
+    // Set the existing sequence to failed
+    await prisma.emojiSequence.update({
+      where: {
+        id: existingSequence.id,
+      },
+      data: {
+        status: EmojiSequenceStatus.FAILED,
+      },
+    });
   }
 
   const newSequence = await createEmojiSequence(tel, account?.id);
