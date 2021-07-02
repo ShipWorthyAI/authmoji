@@ -30,7 +30,8 @@ model EmojiSequence {
 
 // Authmoji's Users
 model User {
-  id Int @id @default(autoincrement())
+  id   Int     @id @default(autoincrement())
+  name String?
 
   tel      String  @unique
   verified Boolean @default(false)

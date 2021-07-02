@@ -13,9 +13,11 @@ export type AuthmojiToken = {
 
 export const expiresIn = 7 * 24 * 60 * 60 * 1000; // 7 days;
 
-export const verifyToken = (req: NextApiRequest): AuthmojiToken | null => {
-  const token = req.headers.authorization?.split(' ')[1];
+export const verifyTokenHeader = (req: NextApiRequest): AuthmojiToken | null => {
+  return verifyToken(req.headers.authorization?.split(' ')[1]);
+};
 
+export const verifyToken = (token: string): AuthmojiToken | null => {
   try {
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
     if (typeof decodedToken === 'string') {

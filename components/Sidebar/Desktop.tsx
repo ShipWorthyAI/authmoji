@@ -3,8 +3,11 @@ import { Account } from '@prisma/client';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
+import useSWR from 'swr';
 
+import { useUser } from '../../hooks/useUser';
 import AccountSelect from '../AccountSelect';
+import { useToken } from '../TokenContext';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
@@ -64,25 +67,31 @@ export const DesktopSidebar = ({ accounts }: { accounts: Account[] }) => {
           </div>
 
           <div className="flex flex-shrink-0 p-4 border-t border-gray-200">
-            <Link href="/profile">
-              <a href="/profile" className="flex-shrink-0 block w-full group">
-                <div className="flex items-center">
-                  <div>
-                    <img
-                      className="inline-block rounded-full h-9 w-9"
-                      src="https://gravatar.com/avatar/b5004b9e4eb5b9ac0c86d2738a02ead5?s=250"
-                      alt=""
-                    />
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-700 group-hover:text-gray-900">Chris Lott</p>
-                    <p className="text-xs font-medium text-gray-500 group-hover:text-gray-700">chris@lott.io</p>
-                  </div>
-                </div>
+            <Link href="/settings">
+              <a href="/settings" className="flex-shrink-0 block w-full group">
+                <UserInfo />
               </a>
             </Link>
           </div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const UserInfo = () => {
+  const { user, isLoading } = useUser();
+
+  if (isLoading) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center">
+      <div className="text-2xl">😄</div>
+      <div className="ml-3">
+        <p className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{user.name || user.email}</p>
+        {user.name && <p className="text-xs font-medium text-gray-500 group-hover:text-gray-700">{user.email}</p>}
       </div>
     </div>
   );

@@ -8,11 +8,11 @@ import {
   NOT_FOUND,
   SUCCESS,
 } from '../../../lib/errors';
-import { AuthmojiToken, removeTokenCookie, verifyToken } from '../../../lib/jwt';
+import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const decodedToken = verifyToken(req);
+  const decodedToken = verifyTokenHeader(req);
   if (!decodedToken) {
     removeTokenCookie(res);
     res.status(401).json(NOT_AUTHORIZED);
@@ -23,6 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } else if (req.method === 'POST') {
     return handlePOST(req, res, decodedToken);
   } else {
+    res.setHeader('Allow', ['GET', 'POST']);
     res.status(405).json(METHOD_NOT_ALLOWED);
     res.end();
   }
