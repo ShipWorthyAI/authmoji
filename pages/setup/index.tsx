@@ -40,7 +40,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   };
 }
 
-export default function SetupAccountPage({ token }) {
+export default function SetupAccountPage({ token }: { token: string }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState('');

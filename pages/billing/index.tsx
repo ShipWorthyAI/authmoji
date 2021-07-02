@@ -1,6 +1,6 @@
-import { Dialog, FocusTrap, RadioGroup, Transition } from '@headlessui/react';
-import { CheckIcon } from '@heroicons/react/outline';
+import { Dialog, RadioGroup, Transition } from '@headlessui/react';
 import { QuestionMarkCircleIcon } from '@heroicons/react/solid';
+import { Account } from '@prisma/client';
 import { GetServerSidePropsContext } from 'next';
 import Link from 'next/link';
 import * as React from 'react';
@@ -9,7 +9,7 @@ import { Fragment, useState } from 'react';
 import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
 
-function classNames(...classes) {
+function classNames(...classes: string[]) {
   return classes.filter(Boolean).join(' ');
 }
 
@@ -49,13 +49,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     },
   };
 }
-export default function Billing({ token, account }) {
+export default function Billing({ token, account }: { token: string; account: Account }) {
   const [isOpen, setIsOpen] = React.useState(false);
   if (!token || !account) {
     return <Loading />;
   }
 
-  const openNiceTry = e => {
+  const openNiceTry = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsOpen(true);
   };
@@ -82,7 +82,7 @@ export default function Billing({ token, account }) {
                   >
                     Follow us
                   </a>{' '}
-                  on Twitter for an announcement when subscriptions are launched.
+                  on Twitter for an announcement when subscriptions are ready.
                 </p>
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function Billing({ token, account }) {
   );
 }
 
-function PaymentDetails({ openNiceTry }) {
+function PaymentDetails({ openNiceTry }: { openNiceTry: (event: React.FormEvent<HTMLFormElement>) => void }) {
   return (
     <section aria-labelledby="payment_details_heading">
       <form onSubmit={openNiceTry}>
@@ -249,7 +249,7 @@ function PaymentDetails({ openNiceTry }) {
   );
 }
 
-function PlanSelection({ openNiceTry }) {
+function PlanSelection({ openNiceTry }: { openNiceTry: (event: React.FormEvent<HTMLFormElement>) => void }) {
   const [selectedPlan, setSelectedPlan] = useState(plans[0].name);
 
   return (
@@ -374,26 +374,9 @@ function BillingHistory() {
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {payments.length ? (
-                      payments.map(payment => (
-                        <tr key={payment.id}>
-                          <td className="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
-                            <time dateTime={payment.datetime}>{payment.date}</time>
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{payment.description}</td>
-                          <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{payment.amount}</td>
-                          <td className="px-6 py-4 text-sm font-medium text-right whitespace-nowrap">
-                            <a href={payment.href} className="text-orange-600 hover:text-orange-900">
-                              View receipt
-                            </a>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr className="block p-5 text-sm text-gray-500">
-                        Subscribe to the PRO plan to see your billing history
-                      </tr>
-                    )}
+                    <tr className="block p-5 text-sm text-gray-500">
+                      Subscribe to the PRO plan to see your billing history
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -405,7 +388,7 @@ function BillingHistory() {
   );
 }
 
-function NiceTry({ isOpen }) {
+function NiceTry({ isOpen }: { isOpen: boolean }) {
   return (
     <Transition.Root show={isOpen} as={Fragment}>
       <Dialog as="div" static className="fixed inset-0 z-10 overflow-y-auto" open={isOpen} onClose={() => {}}>
@@ -471,17 +454,6 @@ function NiceTry({ isOpen }) {
 const plans = [
   { name: 'Free', price: 'FREE', description: 'Up to 1000 auths', limit: '' },
   { name: 'PRO', price: '$19', description: 'Unlimited auths · Email support · Custom theming', limit: '/ 1000 auths' },
-];
-const payments = [
-  // {
-  //   id: 1,
-  //   date: '7/1/2021',
-  //   datetime: '2021-07-01',
-  //   description: 'Pro Plan',
-  //   amount: '$19.00',
-  //   href: '#',
-  // },
-  // More payments...
 ];
 
 Billing.getLayout = getLayout;

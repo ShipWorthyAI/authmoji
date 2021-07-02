@@ -19,7 +19,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 }
 
-const handleGET = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const user = await prisma.user.findUnique({ where: { id: token.userId } });
   if (!user) {
     removeTokenCookie(res);

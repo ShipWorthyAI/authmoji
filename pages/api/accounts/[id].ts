@@ -22,9 +22,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const { id } = req.query;
 
-  const account = await prisma.account.findUnique({ where: { id } });
-  console.log('account', id, account);
-
+  const account = await prisma.account.findUnique({ where: { id: id.toString() } });
   if (!account || token.userId !== account.ownerId) {
     return res.status(404).json(NOT_FOUND);
   }

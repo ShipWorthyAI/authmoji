@@ -30,7 +30,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 }
 
 const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
-  const user = await prisma.user.findMany({ where: { id: token.userId } });
+  const user = await prisma.user.findUnique({ where: { id: token.userId } });
   if (!user) {
     res.status(404).json(NOT_FOUND);
   }

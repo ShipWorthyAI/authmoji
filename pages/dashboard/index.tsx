@@ -291,7 +291,7 @@ const BarGraphCard: React.FC<{ title: string; total?: number; percentChange?: nu
 const DashboardCard: React.FC<{ title: string; total?: number; percentChange?: number }> = ({
   title,
   total,
-  percentChange,
+  // percentChange,
   children,
 }) => {
   return (
