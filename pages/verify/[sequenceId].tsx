@@ -95,7 +95,6 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
 
   const onSubmit = async () => {
     setIsSubmitting(true);
-    console.log('Submit', selectedEmojis);
 
     try {
       const res = await fetch(`/api/verify/${sequenceId}`, {
