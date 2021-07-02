@@ -7,8 +7,8 @@ export const SidebarLayout = ({ children, accounts }) => {
     <div className="flex h-screen overflow-hidden bg-gray-100">
       <DesktopSidebar accounts={accounts} />
 
-      <main className="relative z-0 flex-1 overflow-y-auto focus:outline-none">
-        <div className="py-6">{children}</div>
+      <main className="relative z-0 flex-1 focus:outline-none">
+        <div className="h-full py-6 overflow-y-auto">{children}</div>
       </main>
     </div>
   );
