@@ -19,6 +19,20 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
+  const res = await fetch(`${process.env.HOST}/api/accounts`, {
+    method: 'get',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const accounts = await res.json();
+  if (accounts.length) {
+    return {
+      redirect: {
+        destination: '/dashboard',
+        permanent: false,
+      },
+    };
+  }
+
   return {
     props: {
       token,
