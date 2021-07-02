@@ -61,7 +61,7 @@ export default function Billing({ token, account }: { token: string; account: Ac
   };
 
   return (
-    <>
+    <div className="relative h-screen -my-6 overflow-hidden">
       <div className="absolute inset-0 z-10 transition-opacity bg-gray-500 bg-opacity-75" />
 
       <div className="absolute inset-0 z-20 flex items-center justify-center">
@@ -118,7 +118,7 @@ export default function Billing({ token, account }: { token: string; account: Ac
       </div>
 
       <NiceTry isOpen={isOpen} />
-    </>
+    </div>
   );
 }
 
