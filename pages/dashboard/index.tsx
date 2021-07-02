@@ -1,10 +1,8 @@
-import { Transition } from '@headlessui/react';
 import { CheckCircleIcon, ExclamationCircleIcon, MinusCircleIcon } from '@heroicons/react/solid';
 import { Account, EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
 import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
-import { Fragment, useState } from 'react';
 
 import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
@@ -62,70 +60,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   };
 }
 
-function SuccessDialog() {
-  let [isOpen, setIsOpen] = useState(false);
-
-  React.useEffect(() => {
-    setTimeout(() => {
-      setIsOpen(true);
-    }, 1000);
-  });
-
-  return (
-    <Transition appear show={isOpen} as={Fragment}>
-      <div className="fixed inset-0 z-10 overflow-y-auto" style={{ background: 'rgba(0,0,0,0.8)' }}>
-        <div className="min-h-screen px-4 text-center">
-          <span className="inline-block h-screen align-middle" aria-hidden="true">
-            &#8203;
-          </span>
-
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0 scale-95"
-            enterTo="opacity-100 scale-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100 scale-100"
-            leaveTo="opacity-0 scale-95"
-          >
-            <div className="inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
-              <h3 className="text-xl font-medium leading-6 text-gray-900">Thanks for signing up for the beta!</h3>
-              <div className="mt-2 text-sm">
-                <p className="text-gray-500">
-                  We will reach out to you when the beta is ready. Follow us on Twitter to stay in the action!
-                </p>
-
-                <a
-                  className="flex items-center mt-4"
-                  href="https://twitter.com/authmoji"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <svg
-                    className="mr-1"
-                    version="1.1"
-                    id="Layer_1"
-                    x="0px"
-                    y="0px"
-                    width="25px"
-                    height="25px"
-                    viewBox="0 0 48 48"
-                    enableBackground="new 0 0 48 48"
-                  >
-                    <desc>Twitter</desc>
-                    <path d="M47.762,24c0,13.121-10.639,23.76-23.761,23.76S0.24,37.121,0.24,24c0-13.124,10.639-23.76,23.761-23.76 S47.762,10.876,47.762,24 M38.031,12.375c-1.177,0.7-2.481,1.208-3.87,1.481c-1.11-1.186-2.694-1.926-4.455-1.926 c-3.364,0-6.093,2.729-6.093,6.095c0,0.478,0.054,0.941,0.156,1.388c-5.063-0.255-9.554-2.68-12.559-6.367 c-0.524,0.898-0.825,1.947-0.825,3.064c0,2.113,1.076,3.978,2.711,5.07c-0.998-0.031-1.939-0.306-2.761-0.762v0.077 c0,2.951,2.1,5.414,4.889,5.975c-0.512,0.14-1.05,0.215-1.606,0.215c-0.393,0-0.775-0.039-1.146-0.109 c0.777,2.42,3.026,4.182,5.692,4.232c-2.086,1.634-4.712,2.607-7.567,2.607c-0.492,0-0.977-0.027-1.453-0.084 c2.696,1.729,5.899,2.736,9.34,2.736c11.209,0,17.337-9.283,17.337-17.337c0-0.263-0.004-0.527-0.017-0.789 c1.19-0.858,2.224-1.932,3.039-3.152c-1.091,0.485-2.266,0.811-3.498,0.958C36.609,14.994,37.576,13.8,38.031,12.375"></path>
-                  </svg>{' '}
-                  @authmoji
-                </a>
-              </div>
-            </div>
-          </Transition.Child>
-        </div>
-      </div>
-    </Transition>
-  );
-}
-
 export default function Dashboard({
   account,
   token,
@@ -140,16 +74,19 @@ export default function Dashboard({
   }
 
   const currentFilterDays = 7;
-  const endDate = new Date().getDate();
-  const startDate = endDate - currentFilterDays;
-  const lastXDays = [...Array(currentFilterDays)].map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    return d.getDate();
-  });
+  const endDate = new Date();
+  const endDay = endDate.getDate();
+  const startTime = new Date().setDate(endDay - currentFilterDays);
+  const lastXDays = [...Array(currentFilterDays)]
+    .map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      return d.getDate();
+    })
+    .reverse();
 
   const sequencesInDateFilter = emojiSequences.filter(
-    emojiSequence => new Date(emojiSequence.updatedAt).getDate() >= startDate,
+    emojiSequence => new Date(emojiSequence.updatedAt).getTime() >= startTime,
   );
   const totalFailedInDateFilter = sequencesInDateFilter.filter(e => e.status === EmojiSequenceStatus.FAILED).length;
   const totalPendingInDateFilter = sequencesInDateFilter.filter(e => e.status === EmojiSequenceStatus.PENDING).length;
@@ -184,7 +121,6 @@ export default function Dashboard({
         pendingPercent: (totalPendingSequences / totalNotCompletedInDateFilter) * 100,
       };
     })
-    .filter(sequenceGroup => sequenceGroup.date >= startDate && sequenceGroup.date <= endDate)
     .sort((a, b) => (a.date > b.date ? 1 : -1));
 
   return (
@@ -206,12 +142,12 @@ export default function Dashboard({
           <BarGraphCard title="Auths" total={totalSequencesInDateFilter} percentChange={100} lastXDays={lastXDays}>
             {lastXDays.map(date => {
               const sequenceGroup = sequencesGroupedByDate.find(g => g.date === date) || { totalPercent: 0 };
-              return <GraphBar key={date} primary={`${sequenceGroup.totalPercent}%`} primaryColor="#3645F5" />;
+              return <GraphBar key={date} primary={`${sequenceGroup.totalPercent}%`} primaryColor="indigo-500" />;
             })}
           </BarGraphCard>
 
           <BarGraphCard
-            title="Pending / Failed"
+            title="Incomplete"
             total={totalNotCompletedInDateFilter}
             percentChange={0}
             lastXDays={lastXDays}
@@ -225,9 +161,9 @@ export default function Dashboard({
                 <GraphBar
                   key={date}
                   primary={`${sequenceGroup.pendingPercent}%`}
-                  primaryColor="#F8D657"
+                  primaryColor="yellow-500"
                   secondary={`${sequenceGroup.failedPercent}%`}
-                  secondaryColor="#ED7C7C"
+                  secondaryColor="red-500"
                 />
               );
             })}
@@ -238,7 +174,7 @@ export default function Dashboard({
           <div className="rounded-b-lg">
             {emojiSequences.length > 0 ? (
               <div>
-                <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-600 uppercase border-b border-gray-200 bg-gray-50">
+                <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-500 uppercase border-b border-gray-200 bg-gray-50">
                   <div className="flex-1">Phone Number</div>
                   <div className="flex-1">Date</div>
                   <div className="flex-1">Attempts</div>
@@ -276,10 +212,10 @@ export default function Dashboard({
             ) : (
               <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
                 <span className="text-sm">
-                  No auths found. Learn more about them{' '}
+                  No auths yet! Learn how to get started{' '}
                   <a
                     className="font-medium underline"
-                    href="https://docs.authmoji.io/auths"
+                    href="https://docs.authmoji.io/getting-started"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -308,7 +244,7 @@ const Dropdown = () => {
           viewBox="0 0 20 20"
           fill="currentColor"
           height="20"
-          className="ml-2 text-gray-600 transform rotate-90"
+          className="ml-2 text-gray-500 transform rotate-90"
         >
           <path
             fillRule="evenodd"
@@ -334,25 +270,19 @@ const GraphBar = ({
 }) => {
   return (
     <div
-      className="flex flex-col items-end w-5 mx-1 rounded-t"
-      style={{ height: primary, backgroundColor: !secondary && primaryColor }}
+      className={`flex flex-col items-end w-5 mx-1 rounded-t bg-${!secondary && primaryColor}`}
+      style={{ height: primary }}
     >
       {secondary && (
         <>
           <div
-            className="w-5"
+            className={`w-5 bg-${secondaryColor}`}
             style={{
               height: secondary,
-              backgroundColor: secondaryColor,
             }}
           />
 
-          <div
-            className="flex-1 w-5"
-            style={{
-              backgroundColor: primaryColor,
-            }}
-          />
+          <div className={`flex-1 w-5 bg-${primaryColor}`} />
         </>
       )}
     </div>
@@ -372,7 +302,7 @@ const BarGraphCard: React.FC<{ title: string; total?: number; percentChange?: nu
         <div className="flex items-end justify-around h-full pb-4 border-b">{children}</div>
 
         <div className="flex justify-around">
-          {lastXDays.reverse().map(date => {
+          {lastXDays.map(date => {
             return (
               <div key={date} className="w-5 mx-1 text-center">
                 {date}
