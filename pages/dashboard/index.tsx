@@ -175,17 +175,17 @@ export default function Dashboard({
 
         <DashboardCard title="Recent Auths">
           <div className="rounded-b-lg">
-            {emojiSequences.length > 0 ? (
-              <div>
-                <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-500 uppercase border-b border-gray-200 bg-gray-50">
-                  <div className="flex-1">Phone Number</div>
-                  <div className="flex-1">Date</div>
-                  <div className="flex-1">Attempts</div>
-                  <div className="flex-1">Status</div>
-                </div>
+            <div>
+              <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-500 uppercase border-b border-gray-200 bg-gray-50">
+                <div className="flex-1">Phone Number</div>
+                <div className="flex-1">Date</div>
+                <div className="flex-1">Attempts</div>
+                <div className="flex-1">Status</div>
+              </div>
 
-                <div>
-                  {emojiSequences
+              <div>
+                {emojiSequences.length > 0 ? (
+                  emojiSequences
                     .sort((a, b) => (new Date(a.updatedAt).getTime() < new Date(b.updatedAt).getTime() ? 1 : -1))
                     .slice(0, 10)
                     .map(emojiSequence => {
@@ -209,20 +209,20 @@ export default function Dashboard({
                           </div>
                         </div>
                       );
-                    })}
-                </div>
+                    })
+                ) : (
+                  <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
+                    <span className="text-sm">
+                      No auths yet! Learn how to get started{' '}
+                      <a className="font-medium underline" href="https://authmoji.com" target="_blank" rel="noreferrer">
+                        here
+                      </a>
+                      .
+                    </span>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
-                <span className="text-sm">
-                  No auths yet! Learn how to get started{' '}
-                  <a className="font-medium underline" href="https://authmoji.com" target="_blank" rel="noreferrer">
-                    here
-                  </a>
-                  .
-                </span>
-              </div>
-            )}
+            </div>
           </div>
         </DashboardCard>
       </div>
