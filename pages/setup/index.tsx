@@ -134,8 +134,8 @@ export default function SetupAccountPage({ token }) {
 
           <input
             type="text"
-            id="name"
-            name="name"
+            id="domain"
+            name="domain"
             placeholder="Website domain"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
