@@ -88,61 +88,59 @@ export default function Auths({
       </div>
 
       <div className="px-4 py-6 mx-auto max-w-7xl sm:px-6 md:px-8">
-        <div className="flex-1 w-full bg-white rounded-lg shadow-md">
-          <div className="rounded-b-lg">
-            {emojiSequences.length > 0 ? (
+        <div className="flex-1 w-full overflow-hidden bg-white rounded-lg shadow-md">
+          {emojiSequences.length > 0 ? (
+            <div>
+              <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-500 uppercase border-t border-b border-gray-200 bg-gray-50">
+                <div className="flex-1">Phone Number</div>
+                <div className="flex-1">Date</div>
+                <div className="flex-1">Attempts</div>
+                <div className="flex-1">Status</div>
+              </div>
+
               <div>
-                <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-600 uppercase border-b border-gray-200 bg-gray-50">
-                  <div className="flex-1">Phone Number</div>
-                  <div className="flex-1">Date</div>
-                  <div className="flex-1">Attempts</div>
-                  <div className="flex-1">Status</div>
-                </div>
+                {emojiSequences
+                  .sort((a, b) => (new Date(a.updatedAt).getTime() < new Date(b.updatedAt).getTime() ? 1 : -1))
+                  .slice(0, 10)
+                  .map(emojiSequence => {
+                    const StatusIcon = StatusIconMap[emojiSequence.status];
 
-                <div>
-                  {emojiSequences
-                    .sort((a, b) => (new Date(a.updatedAt).getTime() < new Date(b.updatedAt).getTime() ? 1 : -1))
-                    .slice(0, 10)
-                    .map(emojiSequence => {
-                      const StatusIcon = StatusIconMap[emojiSequence.status];
-
-                      return (
-                        <div key={emojiSequence.id} className="flex items-center px-6 py-3 border-t">
-                          <div className="flex-1">
-                            <div>{emojiSequence.tel}</div>
-                          </div>
-                          <div className="flex-1">{new Date(emojiSequence.updatedAt).toLocaleDateString()}</div>
-                          <div className="flex-1">{emojiSequence.attempts}</div>
-                          <div className="flex-1">
-                            <StatusIcon
-                              className={classNames('w-6 h-6', {
-                                'text-green-500': emojiSequence.status === 'COMPLETED',
-                                'text-red-500': emojiSequence.status === 'FAILED',
-                                'text-yellow-500': emojiSequence.status === 'PENDING',
-                              })}
-                            />
-                          </div>
+                    return (
+                      <div key={emojiSequence.id} className="flex items-center px-6 py-3 border-t">
+                        <div className="flex-1">
+                          <div>{emojiSequence.tel}</div>
                         </div>
-                      );
-                    })}
-                </div>
+                        <div className="flex-1">{new Date(emojiSequence.updatedAt).toLocaleDateString()}</div>
+                        <div className="flex-1">{emojiSequence.attempts}</div>
+                        <div className="flex-1">
+                          <StatusIcon
+                            className={classNames('w-6 h-6', {
+                              'text-green-500': emojiSequence.status === 'COMPLETED',
+                              'text-red-500': emojiSequence.status === 'FAILED',
+                              'text-yellow-500': emojiSequence.status === 'PENDING',
+                            })}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
-            ) : (
-              <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
-                <span className="text-sm">
-                  No auths found. Learn more about them{' '}
-                  <a
-                    className="font-medium underline"
-                    href="https://docs.authmoji.io/auths"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    here
-                  </a>
-                </span>
-              </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
+              <span className="text-sm">
+                No auths yet! Learn how to get started {' '}
+                <a
+                  className="font-medium underline"
+                  href="https://docs.authmoji.io/getting-started"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  here
+                </a>
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </>
