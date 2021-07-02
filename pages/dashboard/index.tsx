@@ -4,6 +4,7 @@ import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 
+import DashboardFilter from '../../components/DashboardFilter';
 import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
 import prisma from '../../lib/prisma';
@@ -69,11 +70,12 @@ export default function Dashboard({
   token: string;
   emojiSequences: EmojiSequence[];
 }) {
+  const [currentFilterDays, setCurrentFilterDays] = React.useState(7);
+
   if (!token || !account) {
     return <Loading />;
   }
 
-  const currentFilterDays = 7;
   const endDate = new Date();
   const endDay = endDate.getDate();
   const startTime = new Date().setDate(endDay - currentFilterDays);
@@ -134,7 +136,8 @@ export default function Dashboard({
             </a>
           )}
         </div>
-        <Dropdown />
+
+        <DashboardFilter value={currentFilterDays} onChange={setCurrentFilterDays} />
       </div>
 
       <div className="px-4 py-6 mx-auto max-w-7xl sm:px-6 md:px-8">
@@ -230,32 +233,6 @@ export default function Dashboard({
     </>
   );
 }
-
-const Dropdown = () => {
-  return (
-    <div aria-expanded="false">
-      <button
-        className="relative flex items-center px-3 pr-2 overflow-hidden text-sm font-semibold text-center text-gray-800 truncate bg-white rounded-lg hover:bg-gray-100 focus:outline-none focus:shadow-outline-gray md:text-left md:shadow"
-        style={{ height: '36px' }}
-      >
-        Last 7 days
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          height="20"
-          className="ml-2 text-gray-500 transform rotate-90"
-        >
-          <path
-            fillRule="evenodd"
-            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-            clipRule="evenodd"
-          ></path>
-        </svg>
-      </button>
-    </div>
-  );
-};
 
 const GraphBar = ({
   primary,
