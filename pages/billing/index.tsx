@@ -1,17 +1,16 @@
-import { Dialog, RadioGroup, Transition } from '@headlessui/react';
-import { QuestionMarkCircleIcon } from '@heroicons/react/solid';
-import { Account } from '@prisma/client';
+import { RadioGroup } from '@headlessui/react';
+import { Account, Subscription } from '@prisma/client';
+import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
-import Link from 'next/link';
 import * as React from 'react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 
 import { Loading } from '../../components/Loading';
+import { useInvoices } from '../../hooks/useInvoices';
 import { getLayout } from '../../layouts/SidebarLayout';
-
-function classNames(...classes: string[]) {
-  return classes.filter(Boolean).join(' ');
-}
+import prisma from '../../lib/prisma';
+import { getStripe } from '../../lib/stripe-client';
+import { getURL } from '../../lib/url';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const token = context.req.cookies.authmojiToken;
@@ -25,7 +24,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${process.env.HOST}/api/accounts`, {
+  const res = await fetch(`${getURL()}/api/accounts`, {
     method: 'get',
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -41,65 +40,35 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const account = accounts[0];
 
+  let priceId = null;
+  if (account.stripeCustomerId) {
+    const subscription: Subscription = await prisma.subscription.findUnique({
+      where: {
+        accountId: account.id,
+      },
+    });
+
+    if (subscription) {
+      priceId = subscription.priceId;
+    }
+  }
+
   return {
     props: {
       token,
       account,
       accounts,
+      priceId,
     },
   };
 }
-export default function Billing({ token, account }: { token: string; account: Account }) {
-  const [isOpen, setIsOpen] = React.useState(false);
+export default function Billing({ token, account, priceId }: { token: string; account: Account; priceId?: string }) {
   if (!token || !account) {
     return <Loading />;
   }
 
-  const openNiceTry = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsOpen(true);
-  };
-
   return (
     <div className="relative h-screen -my-6 overflow-hidden">
-      <div className="absolute inset-0 z-10 transition-opacity bg-gray-500 bg-opacity-75" />
-
-      <div className="absolute inset-0 z-20 flex items-center justify-center">
-        <div className="inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-          <div>
-            <div className="flex items-center justify-center w-12 h-12 mx-auto text-2xl bg-green-100 rounded-full">
-              💸
-            </div>
-            <div className="mt-3 text-center sm:mt-5">
-              <h3 className="text-lg font-medium leading-6 text-gray-900">Coming soon!</h3>
-              <div className="mt-2">
-                <p className="text-sm text-gray-500">
-                  <a
-                    className="underline"
-                    href="https://twitter.com/authmoji"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Follow us
-                  </a>{' '}
-                  on Twitter for an announcement when subscriptions are ready.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5 sm:mt-6">
-            <Link href="/dashboard">
-              <a
-                href="/dashboard"
-                className="inline-flex justify-center w-full px-4 py-2 text-base font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-              >
-                Go back to dashboard
-              </a>
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <div className="flex items-center px-4 mx-auto mt-8 max-w-7xl sm:px-6 md:px-8">
         <div className="flex-1">
           <h1 className="text-2xl font-semibold text-gray-900">Billing</h1>
@@ -112,149 +81,61 @@ export default function Billing({ token, account }: { token: string; account: Ac
       </div>
 
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
-        <PaymentDetails openNiceTry={openNiceTry} />
-        <PlanSelection openNiceTry={openNiceTry} />
-        <BillingHistory />
+        <PlanSelection token={token} account={account} priceId={priceId} />
+        <BillingHistory token={token} accountId={account.id} />
       </div>
-
-      <NiceTry isOpen={isOpen} />
     </div>
   );
 }
 
-function PaymentDetails({ openNiceTry }: { openNiceTry: (event: React.FormEvent<HTMLFormElement>) => void }) {
-  return (
-    <section aria-labelledby="payment_details_heading">
-      <form onSubmit={openNiceTry}>
-        <div className="shadow sm:rounded-md sm:overflow-hidden">
-          <div className="px-4 py-6 bg-white sm:p-6">
-            <div>
-              <h2 id="payment_details_heading" className="text-lg font-medium leading-6 text-gray-900">
-                Payment details
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Update your billing information. Please note that updating your location could affect your tax rates.
-              </p>
-            </div>
+function PlanSelection({ token, account, priceId }: { token: string; account: Account; priceId?: string }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedPriceId, setSelectedPriceId] = useState(priceId);
+  const isDisabled = selectedPriceId === priceId || isLoading;
+  const isCancelSubscription = priceId && selectedPriceId === null;
 
-            <div className="grid grid-cols-4 gap-6 mt-6">
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="first_name" className="block text-sm font-medium text-gray-700">
-                  First name
-                </label>
-                <input
-                  type="text"
-                  name="first_name"
-                  id="first_name"
-                  autoComplete="cc-given-name"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
+  let buttonText = 'Subscribe';
+  if (isLoading) {
+    buttonText = 'Subscribing...';
+  } else if (isCancelSubscription) {
+    buttonText = 'Cancel Subscription';
+  }
 
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="last_name" className="block text-sm font-medium text-gray-700">
-                  Last name
-                </label>
-                <input
-                  type="text"
-                  name="last_name"
-                  id="last_name"
-                  autoComplete="cc-family-name"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
+  const handleCheckout = async () => {
+    if (isCancelSubscription) {
+      window.location.href = `mailto:support@authmoji.com?subject=Cancel Subscription&body=${encodeURIComponent(
+        `Hello,\n\nPlease cancel my subscription for account: ${account.id}.\n\nThank you!`,
+      )}`;
+    }
 
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="email_address" className="block text-sm font-medium text-gray-700">
-                  Email address
-                </label>
-                <input
-                  type="text"
-                  name="email_address"
-                  id="email_address"
-                  autoComplete="email"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
+    if (selectedPriceId === priceId || selectedPriceId === null) return;
 
-              <div className="col-span-4 sm:col-span-1">
-                <label htmlFor="expiration_date" className="block text-sm font-medium text-gray-700">
-                  Expration date
-                </label>
-                <input
-                  type="text"
-                  name="expiration_date"
-                  id="expiration_date"
-                  autoComplete="cc-exp"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  placeholder="MM / YY"
-                />
-              </div>
+    setIsLoading(true);
 
-              <div className="col-span-4 sm:col-span-1">
-                <label htmlFor="security_code" className="flex items-center text-sm font-medium text-gray-700">
-                  <span>Security code</span>
-                  <QuestionMarkCircleIcon className="flex-shrink-0 w-5 h-5 ml-1 text-gray-300" aria-hidden="true" />
-                </label>
-                <input
-                  type="text"
-                  name="security_code"
-                  id="security_code"
-                  autoComplete="cc-csc"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'post',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ priceId: selectedPriceId, accountId: account.id }),
+      });
+      const { sessionId, message } = await res.json();
 
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="country" className="block text-sm font-medium text-gray-700">
-                  Country / Region
-                </label>
-                <select
-                  id="country"
-                  name="country"
-                  autoComplete="country"
-                  className="block w-full px-3 py-2 mt-1 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                >
-                  <option>United States</option>
-                  <option>Canada</option>
-                  <option>Mexico</option>
-                </select>
-              </div>
-
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="postal_code" className="block text-sm font-medium text-gray-700">
-                  ZIP / Postal
-                </label>
-                <input
-                  type="text"
-                  name="postal_code"
-                  id="postal_code"
-                  autoComplete="postal-code"
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="px-4 py-3 text-right bg-gray-50 sm:px-6">
-            <button
-              type="submit"
-              className="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Save
-            </button>
-          </div>
-        </div>
-      </form>
-    </section>
-  );
-}
-
-function PlanSelection({ openNiceTry }: { openNiceTry: (event: React.FormEvent<HTMLFormElement>) => void }) {
-  const [selectedPlan, setSelectedPlan] = useState(plans[0].name);
+      if (res.ok && sessionId) {
+        const stripe = await getStripe();
+        await stripe.redirectToCheckout({ sessionId });
+      } else {
+        alert(message);
+      }
+    } catch (error) {
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section aria-labelledby="plan_heading">
-      <form onSubmit={openNiceTry}>
+      <form>
         <div className="shadow sm:rounded-md sm:overflow-hidden">
           <div className="px-4 py-6 space-y-6 bg-white sm:p-6">
             <div>
@@ -263,39 +144,70 @@ function PlanSelection({ openNiceTry }: { openNiceTry: (event: React.FormEvent<H
               </h2>
             </div>
 
-            <RadioGroup value={selectedPlan} onChange={setSelectedPlan}>
-              <RadioGroup.Label className="sr-only">Server size</RadioGroup.Label>
-              <div className="space-y-4">
+            <RadioGroup value={selectedPriceId} onChange={setSelectedPriceId}>
+              <RadioGroup.Label className="sr-only">Authmoji Plan</RadioGroup.Label>
+
+              <div className="relative space-y-4">
                 {plans.map(plan => (
                   <RadioGroup.Option
-                    key={plan.name}
-                    value={plan.name}
+                    key={plan.id}
+                    value={plan.id}
+                    disabled={plan.disabled}
                     className={({ active }) =>
                       classNames(
-                        active ? 'ring-1 ring-offset-2 ring-indigo-500' : '',
-                        'relative block rounded-lg border border-gray-300 bg-white shadow-sm px-6 py-4 cursor-pointer hover:border-gray-400 sm:flex sm:justify-between focus:outline-none',
+                        active ? '' : '',
+                        'relative block rounded-lg border border-gray-300 bg-white shadow-sm px-6 py-4 cursor-pointer hover:border-gray-400 outline-none focus:outline-none',
                       )
                     }
                   >
                     {({ checked }) => (
                       <>
                         <div className="flex items-center">
-                          <div className="text-sm">
-                            <RadioGroup.Label as="p" className="font-medium text-gray-900">
-                              {plan.name}
+                          <div className="flex-1 text-sm">
+                            <RadioGroup.Label as="div" className="font-medium text-gray-900">
+                              <div className="flex items-center">
+                                <div>{plan.name}</div>
+                                {priceId === plan.id && (
+                                  <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 whitespace-nowrap">
+                                    Current Plan
+                                  </span>
+                                )}
+                                {plan.disabled && (
+                                  <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 whitespace-nowrap">
+                                    Coming Soon
+                                  </span>
+                                )}
+                              </div>
                             </RadioGroup.Label>
-                            <RadioGroup.Description as="div" className="text-gray-500">
-                              <p className="sm:inline">{plan.description}</p>
-                            </RadioGroup.Description>
                           </div>
+
+                          <RadioGroup.Description as="div" className="flex-1 space-y-1">
+                            {plan.prices.map(price => (
+                              <div key={price.price} className="flex items-center text-sm text-center">
+                                <div className="font-medium text-gray-900">{price.price}</div>
+                                <div className="ml-2 text-gray-500">{price.limit}</div>
+                              </div>
+                            ))}
+                          </RadioGroup.Description>
+
+                          <RadioGroup.Description
+                            as="div"
+                            className={classNames(
+                              checked ? 'text-orange-700' : 'text-gray-500',
+                              'flex flex-wrap lg:flex-nowrap justify-end space-x-2 flex-1 ml-6 pl-1 text-sm md:ml-0 md:pl-0 text-right',
+                            )}
+                          >
+                            {plan.features.map((feature, index) => (
+                              <React.Fragment key={index}>
+                                <div className="whitespace-nowrap">{feature}</div>
+                                <div className="hidden sm:block">
+                                  {plan.features.length > 1 && index < plan.features.length - 1 ? ' · ' : ''}
+                                </div>
+                              </React.Fragment>
+                            ))}
+                          </RadioGroup.Description>
                         </div>
-                        <RadioGroup.Description
-                          as="div"
-                          className="flex mt-2 text-sm sm:mt-0 sm:block sm:ml-4 sm:text-right"
-                        >
-                          <div className="font-medium text-gray-900">{plan.price}</div>
-                          <div className="ml-1 text-gray-500 sm:ml-0">{plan.limit}</div>
-                        </RadioGroup.Description>
+
                         <div
                           className={classNames(
                             checked ? 'border-indigo-500' : 'border-transparent',
@@ -313,9 +225,17 @@ function PlanSelection({ openNiceTry }: { openNiceTry: (event: React.FormEvent<H
           <div className="px-4 py-3 text-right bg-gray-50 sm:px-6">
             <button
               type="submit"
-              className="inline-flex justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className={classNames(
+                'inline-flex justify-center px-4 py-2 text-sm font-medium text-white border border-transparent rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 select-none',
+                {
+                  'cursor-pointer bg-indigo-600 hover:bg-indigo-500': !isDisabled,
+                  'cursor-not-allowed bg-indigo-400': isDisabled,
+                },
+              )}
+              disabled={isDisabled}
+              onClick={handleCheckout}
             >
-              Save
+              {buttonText}
             </button>
           </div>
         </div>
@@ -324,62 +244,61 @@ function PlanSelection({ openNiceTry }: { openNiceTry: (event: React.FormEvent<H
   );
 }
 
-function BillingHistory() {
+function BillingHistory({ token, accountId }: { accountId: string; token: string }) {
+  const { invoices, isLoading, isError } = useInvoices(accountId, token);
   return (
     <section aria-labelledby="billing_history_heading">
-      <div className="pt-6 bg-white shadow sm:rounded-md sm:overflow-hidden">
-        <div className="px-4 sm:px-6">
-          <h2 id="billing_history_heading" className="text-lg font-medium leading-6 text-gray-900">
-            Billing history
-          </h2>
+      <div className="flex-1 w-full bg-white rounded-lg shadow-md">
+        <div className="relative flex items-center px-4 py-5 border-b border-gray-200 sm:px-6">
+          <h3 className="flex-1 text-lg font-medium leading-6 text-gray-900">Billing history</h3>
         </div>
-        <div className="flex flex-col mt-6">
-          <div className="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-              <div className="overflow-hidden border-t border-gray-200">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"
-                      >
-                        Date
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"
-                      >
-                        Description
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"
-                      >
-                        Auths
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"
-                      >
-                        Amount
-                      </th>
 
-                      <th
-                        scope="col"
-                        className="relative px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase"
-                      >
-                        <span className="sr-only">View receipt</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    <tr className="block p-5 text-sm text-gray-500">
-                      Subscribe to the PRO plan to see your billing history
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+        <div className="rounded-b-lg">
+          <div>
+            <div className="flex px-6 py-3 text-xs font-medium leading-4 tracking-wider text-gray-500 uppercase border-b border-gray-200 bg-gray-50">
+              <div className="flex-1">Date</div>
+              <div className="flex-1">Auths</div>
+              <div className="flex-1">Amount</div>
+              <div className="flex-1">Description</div>
+              <div className="flex-1"></div>
+              <div></div>
+            </div>
+
+            <div className="text-sm">
+              {invoices.length ? (
+                invoices.map(invoice => {
+                  return (
+                    <div key={invoice.id} className="flex items-center px-6 py-3 border-t">
+                      <div className="flex-1">
+                        <div>{new Date(invoice.periodEnd).toLocaleDateString()}</div>
+                      </div>
+                      <div className="flex-1">{invoice.quantity}</div>
+                      <div className="flex-1">${invoice.amountDue / 100}</div>
+                      <div className="flex-1">{invoice.description}</div>
+                      <div className="flex-1 text-right">
+                        {invoice.hostedInvoiceUrl ? (
+                          <a
+                            className="text-indigo-500"
+                            href={invoice.hostedInvoiceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View invoice
+                          </a>
+                        ) : (
+                          'Pending'
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
+                  <span className="text-sm">
+                    {isLoading ? 'Loading...' : 'Subscribe to a plan to see your billing history.'}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -388,72 +307,24 @@ function BillingHistory() {
   );
 }
 
-function NiceTry({ isOpen }: { isOpen: boolean }) {
-  return (
-    <Transition.Root show={isOpen} as={Fragment}>
-      <Dialog as="div" static className="fixed inset-0 z-10 overflow-y-auto" open={isOpen} onClose={() => {}}>
-        <div className="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <Dialog.Overlay className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" />
-          </Transition.Child>
-
-          <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
-            &#8203;
-          </span>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            enterTo="opacity-100 translate-y-0 sm:scale-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-            leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-          >
-            <div className="inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-              <div>
-                <div className="flex items-center justify-center w-12 h-12 mx-auto text-2xl bg-green-100 rounded-full">
-                  🤓
-                </div>
-                <div className="mt-3 text-center sm:mt-5">
-                  <Dialog.Title as="h3" className="text-lg font-medium leading-6 text-gray-900">
-                    Hah, nice try!
-                  </Dialog.Title>
-                  <div className="mt-2">
-                    <p className="text-sm text-gray-500">
-                      Take a screenshot and shoot us a message, and we'll give you an additional 1000 auths for free!
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-5 sm:mt-6">
-                <Link href="/dashboard">
-                  <a
-                    href="/dashboard"
-                    className="inline-flex justify-center w-full px-4 py-2 text-base font-medium text-white bg-indigo-600 border border-transparent rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
-                  >
-                    Go back to dashboard
-                  </a>
-                </Link>
-              </div>
-            </div>
-          </Transition.Child>
-        </div>
-      </Dialog>
-    </Transition.Root>
-  );
-}
-
 const plans = [
-  { name: 'Free', price: 'FREE', description: 'Up to 1000 auths', limit: '' },
-  { name: 'PRO', price: '$19', description: 'Unlimited auths · Email support · Custom theming', limit: '/ 1000 auths' },
+  { id: null, name: 'Basic', prices: [{ price: 'Free', limit: '' }], features: ['Up to 1000 auths'] },
+  {
+    id: 'price_1JDwUaEXDreSrPKm2mQNObnq', // TODO: dynamically fetch from stripe
+    name: 'Standard',
+    prices: [{ price: '$19', limit: '/ 1000 auths' }],
+    features: ['Unlimited Auths', 'Email Support'],
+  },
+  {
+    id: '2',
+    name: 'Pro',
+    prices: [
+      // { price: '$99', limit: '/ month' },
+      // { price: '$19', limit: '/ 1000 auths' },
+    ],
+    features: ['Unlimited Auths', 'Priority Support', 'Teams', 'Custom Branding'],
+    disabled: true,
+  },
 ];
 
 Billing.getLayout = getLayout;

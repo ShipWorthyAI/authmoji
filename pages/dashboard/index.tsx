@@ -8,6 +8,7 @@ import DashboardFilter from '../../components/DashboardFilter';
 import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
 import prisma from '../../lib/prisma';
+import { getURL } from '../../lib/url';
 
 const StatusIconMap: Record<EmojiSequenceStatus, React.FunctionComponent<React.ComponentProps<'svg'>>> = {
   COMPLETED: CheckCircleIcon,
@@ -27,7 +28,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${process.env.HOST}/api/accounts`, {
+  const res = await fetch(`${getURL()}/api/accounts`, {
     method: 'get',
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -107,10 +108,12 @@ export default function Dashboard({
   const sequencesGroupedByDate = Object.keys(sequencesMappedByDate)
     .map(date => {
       const totalSequences = sequencesMappedByDate[date].length;
-      const totalFailedSequences = sequencesMappedByDate[date].filter(e => e.status === EmojiSequenceStatus.FAILED)
-        .length;
-      const totalPendingSequences = sequencesMappedByDate[date].filter(e => e.status === EmojiSequenceStatus.PENDING)
-        .length;
+      const totalFailedSequences = sequencesMappedByDate[date].filter(
+        e => e.status === EmojiSequenceStatus.FAILED,
+      ).length;
+      const totalPendingSequences = sequencesMappedByDate[date].filter(
+        e => e.status === EmojiSequenceStatus.PENDING,
+      ).length;
 
       return {
         date: Number(date),

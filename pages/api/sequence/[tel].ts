@@ -1,6 +1,7 @@
-import { Account, EmojiSequenceStatus } from '@prisma/client';
+import { Account, EmojiSequenceStatus, Prisma } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 
+import { AccountWithSubscription, getAccountWithSubscription } from '../../../lib/accounts';
 import { generateEmojis } from '../../../lib/emojis';
 import { getAttemptsRemaining, isSequenceValid } from '../../../lib/emojiSequence';
 import {
@@ -13,6 +14,7 @@ import {
 } from '../../../lib/errors';
 import prisma from '../../../lib/prisma';
 import { shuffle } from '../../../lib/shuffle';
+import { updateStripeUsage } from '../../../lib/stripe';
 import { sendMessage } from '../../../lib/twilio';
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -79,7 +81,11 @@ function createEmojiSequence(tel: string, accountId?: string) {
   });
 }
 
-function isAccountOverFreeLimit(account: Account) {
+function isAccountOverFreeLimit(account: AccountWithSubscription) {
+  if (account.stripeCustomerId && account.Subscription?.status !== 'canceled') {
+    return false;
+  }
+
   // TODO: should we reset this check every month? Should we flag the account then they're over?
   return account.totalSequences >= Number(process.env.MAX_FREE_SEQUENCES);
 }
@@ -107,7 +113,8 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   // TODO: need to figure out how to handle internal requests instead of allowing no api key
   // Request is coming from us, so don't set accountId
   const isInternalRequest = apiKey === process.env.AUTHMOJI_SECRET || !apiKey;
-  let account;
+
+  let account: AccountWithSubscription;
 
   if (isInternalRequest) {
     const user = await prisma.user.findUnique({
@@ -125,11 +132,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
     console.log('Handling internal request for user', user);
   } else {
-    account = await prisma.account.findUnique({
-      where: {
-        secret: apiKey,
-      },
-    });
+    account = await getAccountWithSubscription({ secret: apiKey });
 
     // Return if we can't find an account
     if (!account) {
@@ -194,7 +197,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   } else {
     // Update the account
-    await prisma.account.update({
+    const updatedAccount = await prisma.account.update({
       where: {
         id: account.id,
       },
@@ -204,6 +207,18 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
         },
       },
     });
+
+    // Update usage in stripe if we're at the free limit, or we're at the usage threadhold
+    if (
+      updatedAccount.totalSequences === Number(process.env.MAX_FREE_SEQUENCES) ||
+      updatedAccount.totalSequences % Number(process.env.USAGE_THREASHOLD) === 0
+    ) {
+      console.log('Account', updatedAccount.id, 'has', updatedAccount.totalSequences, 'sequences');
+      if (account.stripeCustomerId && account.Subscription.id) {
+        // TODO: Pull this into a worker queue
+        await updateStripeUsage(account.Subscription.id);
+      }
+    }
   }
 
   // Return emojis to client

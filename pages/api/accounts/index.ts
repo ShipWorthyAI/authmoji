@@ -46,6 +46,7 @@ const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: Auth
         id: account.id,
         name: account.name,
         domain: account.domain,
+        stripeCustomerId: account.stripeCustomerId,
         callbackUrl: account.callbackUrl,
         email: user.email,
       };

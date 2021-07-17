@@ -8,6 +8,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { getAttemptsRemaining } from '../../lib/emojiSequence';
 import prisma from '../../lib/prisma';
+import { getURL } from '../../lib/url';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const sequenceId =
@@ -15,7 +16,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const maybePhoneNumber = parseInt(sequenceId);
   if (!isNaN(maybePhoneNumber)) {
-    const response = await fetch(`${process.env.HOST}/api/sequence/${sequenceId}`, {
+    const response = await fetch(`${getURL()}/api/sequence/${sequenceId}`, {
       method: 'post',
       headers: { authorization: process.env.AUTHMOJI_SECRET },
     });
@@ -113,7 +114,6 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
         } else {
           router.push('/dashboard');
         }
-
       } else {
         setSelectedEmojis([]);
 

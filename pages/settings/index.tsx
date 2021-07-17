@@ -9,6 +9,7 @@ import { Loading } from '../../components/Loading';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { verifyToken } from '../../lib/jwt';
 import prisma from '../../lib/prisma';
+import { getURL } from '../../lib/url';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const token = context.req.cookies.authmojiToken;
@@ -23,7 +24,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${process.env.HOST}/api/accounts`, {
+  const res = await fetch(`${getURL()}/api/accounts`, {
     method: 'get',
     headers: { Authorization: `Bearer ${token}` },
   });

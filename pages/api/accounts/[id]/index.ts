@@ -1,8 +1,8 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { INTERNAL_ERROR, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, NOT_FOUND, SUCCESS } from '../../../lib/errors';
-import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../lib/jwt';
-import prisma from '../../../lib/prisma';
+import { INTERNAL_ERROR, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, NOT_FOUND, SUCCESS } from '../../../../lib/errors';
+import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../../lib/jwt';
+import prisma from '../../../../lib/prisma';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const decodedToken = verifyTokenHeader(req);
