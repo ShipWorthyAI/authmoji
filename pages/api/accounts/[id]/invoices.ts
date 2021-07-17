@@ -20,6 +20,10 @@ const invoices = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(404).json(NOT_FOUND);
     }
 
+    if (!account.Subscription?.id) {
+      return res.status(200).json([]);
+    }
+
     try {
       const { data: invoices } = await stripe.invoices.list({ subscription: account.Subscription.id });
       const upcomingInvoice = await stripe.invoices.retrieveUpcoming({
