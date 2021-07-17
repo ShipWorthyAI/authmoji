@@ -15,7 +15,7 @@ const invoices = async (req: NextApiRequest, res: NextApiResponse) => {
 
     const { id } = req.query;
 
-    const account = await getAccountWithSubscription({ id });
+    const account = await getAccountWithSubscription({ id: id.toString() });
     if (!account || account.ownerId !== decodedToken.userId) {
       return res.status(404).json(NOT_FOUND);
     }

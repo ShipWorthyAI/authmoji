@@ -1,4 +1,4 @@
-import { Account, EmojiSequenceStatus, Prisma } from '@prisma/client';
+import { EmojiSequenceStatus } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { AccountWithSubscription, getAccountWithSubscription } from '../../../lib/accounts';
@@ -8,7 +8,6 @@ import {
   INVALID_API_KEY,
   INVALID_TEL,
   METHOD_NOT_ALLOWED,
-  // NOT_AUTHORIZED,
   PAYMENT_REQUIRED,
   TOO_MANY_SEQUENCES,
 } from '../../../lib/errors';

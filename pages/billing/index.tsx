@@ -245,7 +245,7 @@ function PlanSelection({ token, account, priceId }: { token: string; account: Ac
 }
 
 function BillingHistory({ token, accountId }: { accountId: string; token: string }) {
-  const { invoices, isLoading, isError } = useInvoices(accountId, token);
+  const { invoices, isLoading } = useInvoices(accountId, token);
   return (
     <section aria-labelledby="billing_history_heading">
       <div className="flex-1 w-full bg-white rounded-lg shadow-md">

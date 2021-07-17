@@ -1,10 +1,4 @@
-import {
-  Account,
-  PriceUncheckedCreateInput,
-  ProductUncheckedCreateWithoutPriceInput,
-  SubscriptionUncheckedCreateInput,
-  User,
-} from '@prisma/client';
+import { Account, Prisma, User } from '@prisma/client';
 import Stripe from 'stripe';
 import { v4 as uuid } from 'uuid';
 
@@ -16,7 +10,7 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY_LIVE ?? process.e
 });
 
 export const upsertProductRecord = async (product: Stripe.Product) => {
-  const productData: ProductUncheckedCreateWithoutPriceInput = {
+  const productData: Prisma.ProductUncheckedCreateWithoutPriceInput = {
     id: product.id,
     active: product.active,
     name: product.name,
@@ -35,7 +29,7 @@ export const upsertProductRecord = async (product: Stripe.Product) => {
 };
 
 export const upsertPriceRecord = async (price: Stripe.Price) => {
-  const priceData: PriceUncheckedCreateInput = {
+  const priceData: Prisma.PriceUncheckedCreateInput = {
     id: price.id,
     productId: typeof price.product === 'string' ? price.product : price.product.id,
     active: price.active,
@@ -64,7 +58,7 @@ export const manageSubscriptionStatusChange = async (subscriptionId: string, str
   });
 
   // Upsert the latest status of the subscription object.
-  const subscriptionData: SubscriptionUncheckedCreateInput = {
+  const subscriptionData: Prisma.SubscriptionUncheckedCreateInput = {
     id: subscription.id,
     accountId: account.id,
     metadata: subscription.metadata,
