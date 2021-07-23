@@ -4,6 +4,7 @@ import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 
+import { AccountHeader } from '../../components/AccountHeader';
 import { Loading } from '../../components/Loading';
 import { AccountResponse, useAccount } from '../../hooks/useAccount';
 import { useUpdateAccount } from '../../hooks/useUpdateAccount';
@@ -55,16 +56,7 @@ export default function Settings({ token, secret }: { token: string; secret: str
 
   return (
     <>
-      <div className="flex items-center px-4 mx-auto mt-8 max-w-7xl sm:px-6 md:px-8">
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-gray-900 select-none">Settings</h1>
-          {account.domain && (
-            <a href={account.domain} className="text-sm text-gray-500">
-              {account.domain}
-            </a>
-          )}
-        </div>
-      </div>
+      <AccountHeader title="Settings" />
 
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
         <ProjectSettings token={token} account={account} secret={secret} />

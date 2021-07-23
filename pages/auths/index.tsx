@@ -4,6 +4,7 @@ import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 
+import { AccountHeader } from '../../components/AccountHeader';
 import DashboardFilter from '../../components/DashboardFilter';
 import { Loading } from '../../components/Loading';
 import { useAccount } from '../../hooks/useAccount';
@@ -60,17 +61,9 @@ export default function Auths({ accountId, token }: { accountId: string; token: 
 
   return (
     <>
-      <div className="flex items-center px-4 mx-auto mt-8 max-w-7xl sm:px-6 md:px-8">
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-gray-900">Auths</h1>
-          {account.domain && (
-            <a href={account.domain} className="text-sm text-gray-500">
-              {account.domain}
-            </a>
-          )}
-        </div>
+      <AccountHeader title="Auths">
         <DashboardFilter value={currentFilterDays} onChange={setCurrentFilterDays} />
-      </div>
+      </AccountHeader>
 
       <div className="px-4 py-6 mx-auto max-w-7xl sm:px-6 md:px-8">
         <div className="flex-1 w-full overflow-hidden bg-white rounded-lg shadow-md">

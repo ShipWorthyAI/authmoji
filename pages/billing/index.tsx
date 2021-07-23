@@ -4,6 +4,7 @@ import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 import { useState } from 'react';
 
+import { AccountHeader } from '../../components/AccountHeader';
 import { Loading } from '../../components/Loading';
 import { useAccount } from '../../hooks/useAccount';
 import { useInvoices } from '../../hooks/useInvoices';
@@ -50,23 +51,14 @@ export default function Billing({ token, accountId, priceId }: { token: string; 
   }
 
   return (
-    <div className="relative h-screen -my-6 overflow-hidden">
-      <div className="flex items-center px-4 mx-auto mt-8 max-w-7xl sm:px-6 md:px-8">
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-gray-900">Billing</h1>
-          {account.domain && (
-            <a href={account.domain} className="text-sm text-gray-500">
-              {account.domain}
-            </a>
-          )}
-        </div>
-      </div>
+    <>
+      <AccountHeader title="Billing" />
 
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
         <PlanSelection token={token} accountId={accountId} priceId={priceId} />
         <BillingHistory token={token} accountId={accountId} />
       </div>
-    </div>
+    </>
   );
 }
 
