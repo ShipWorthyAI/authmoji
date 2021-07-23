@@ -21,6 +21,7 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
+    "lint": "next lint",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
@@ -54,6 +55,7 @@
     "@typescript-eslint/parser": "^4.28.4",
     "autoprefixer": "10.3.1",
     "eslint": "^7.31.0",
+    "eslint-config-next": "^11.0.1",
     "eslint-plugin-import": "^2.23.4",
     "eslint-plugin-jest": "^24.4.0",
     "eslint-plugin-prettier": "^3.4.0",
