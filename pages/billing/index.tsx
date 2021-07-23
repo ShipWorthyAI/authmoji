@@ -1,21 +1,20 @@
 import { RadioGroup } from '@headlessui/react';
-import { Account, Subscription } from '@prisma/client';
 import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 import { useState } from 'react';
 
 import { Loading } from '../../components/Loading';
+import { useAccount } from '../../hooks/useAccount';
 import { useInvoices } from '../../hooks/useInvoices';
 import { getLayout } from '../../layouts/SidebarLayout';
-import prisma from '../../lib/prisma';
+import { getAccountByOwner } from '../../lib/accounts';
+import { verifyTokenCookie } from '../../lib/jwt';
 import { getStripe } from '../../lib/stripe-client';
-import { getURL } from '../../lib/url';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const token = context.req.cookies.authmojiToken;
-
-  if (!token) {
+  const decodedToken = verifyTokenCookie(context);
+  if (!decodedToken) {
     return {
       redirect: {
         destination: '/',
@@ -24,12 +23,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${getURL()}/api/accounts`, {
-    method: 'get',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const accounts = await res.json();
-  if (!res.ok || !accounts.length) {
+  const account = await getAccountByOwner(decodedToken.userId);
+  if (!account) {
     return {
       redirect: {
         destination: '/setup',
@@ -38,31 +33,18 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const account = accounts[0];
-
-  let priceId = null;
-  if (account.stripeCustomerId) {
-    const subscription: Subscription = await prisma.subscription.findUnique({
-      where: {
-        accountId: account.id,
-      },
-    });
-
-    if (subscription) {
-      priceId = subscription.priceId;
-    }
-  }
+  const token = context.req.cookies.authmojiToken;
 
   return {
     props: {
       token,
-      account,
-      accounts,
-      priceId,
+      accountId: account.id,
+      priceId: account.Subscription?.priceId,
     },
   };
 }
-export default function Billing({ token, account, priceId }: { token: string; account: Account; priceId?: string }) {
+export default function Billing({ token, accountId, priceId }: { token: string; accountId: string; priceId?: string }) {
+  const { account } = useAccount();
   if (!token || !account) {
     return <Loading />;
   }
@@ -81,14 +63,14 @@ export default function Billing({ token, account, priceId }: { token: string; ac
       </div>
 
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
-        <PlanSelection token={token} account={account} priceId={priceId} />
-        <BillingHistory token={token} accountId={account.id} />
+        <PlanSelection token={token} accountId={accountId} priceId={priceId} />
+        <BillingHistory token={token} accountId={accountId} />
       </div>
     </div>
   );
 }
 
-function PlanSelection({ token, account, priceId }: { token: string; account: Account; priceId?: string }) {
+function PlanSelection({ token, accountId, priceId }: { token: string; accountId: string; priceId?: string }) {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPriceId, setSelectedPriceId] = useState(priceId);
   const isDisabled = selectedPriceId === priceId || isLoading;
@@ -104,7 +86,7 @@ function PlanSelection({ token, account, priceId }: { token: string; account: Ac
   const handleCheckout = async () => {
     if (isCancelSubscription) {
       window.location.href = `mailto:support@authmoji.com?subject=Cancel Subscription&body=${encodeURIComponent(
-        `Hello,\n\nPlease cancel my subscription for account: ${account.id}.\n\nThank you!`,
+        `Hello,\n\nPlease cancel my subscription for account: ${accountId}.\n\nThank you!`,
       )}`;
     }
 
@@ -117,7 +99,7 @@ function PlanSelection({ token, account, priceId }: { token: string; account: Ac
         method: 'post',
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ priceId: selectedPriceId, accountId: account.id }),
+        body: JSON.stringify({ priceId: selectedPriceId, accountId }),
       });
       const { sessionId, message } = await res.json();
 

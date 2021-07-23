@@ -1,6 +1,5 @@
 import { Menu, Transition } from '@headlessui/react';
 import { CogIcon, CreditCardIcon, HomeIcon, UsersIcon } from '@heroicons/react/solid';
-import { Account } from '@prisma/client';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { Fragment } from 'react';
@@ -19,7 +18,7 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-export const DesktopSidebar = ({ accounts }: { accounts: Account[] }) => {
+export const DesktopSidebar = () => {
   const router = useRouter();
 
   return (
@@ -37,7 +36,7 @@ export const DesktopSidebar = ({ accounts }: { accounts: Account[] }) => {
 
             <nav className="flex-1 px-2 mt-5 space-y-1 bg-white">
               <div className="mb-5">
-                <AccountSelect accounts={accounts} />
+                <AccountSelect />
               </div>
 
               {navigation.map(item => (

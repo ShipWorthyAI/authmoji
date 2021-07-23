@@ -75,7 +75,7 @@ const webhookHandler = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       } catch (error) {
         console.log(error);
-        return res.json({ error: 'Webhook handler failed. View logs.' });
+        return res.status(500).json({ error: 'Webhook handler failed. View logs.', message: error.message });
       }
     }
 

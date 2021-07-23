@@ -6,6 +6,7 @@ import { setCookie } from '../../../lib/cookie';
 import { INCORRECT_SEQUENCE, MAX_ATTEMPTS, METHOD_NOT_ALLOWED, NOT_FOUND, SUCCESS } from '../../../lib/errors';
 import { expiresIn, signToken } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
+import { getURL } from '../../../lib/url';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'PUT') {
@@ -90,17 +91,19 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
         },
         account.secret,
         {
-          issuer: 'authmoji',
-          subject: `${account.id}`,
+          issuer: getURL(),
+          audience: account.id,
           expiresIn: 60 * 5, // 5 minutes
+          algorithm: 'HS256',
         },
       );
 
       // Redirect to callback url with code
-      console.log('Callback not configured', account);
-      res
-        .status(200)
-        .json({ redirect: account.callbackUrl ? `${account.callbackUrl}?code=${code}` : 'https://authmoji.com' });
+      res.status(200).json({
+        redirect: account.callbackUrl
+          ? `${account.callbackUrl}?code=${code}`
+          : `${account.domain}/callback?code=${code}`,
+      });
     } else {
       // Increment the user and verify their tel
       const upsertUser = await prisma.user.upsert({

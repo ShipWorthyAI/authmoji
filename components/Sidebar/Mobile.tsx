@@ -9,7 +9,6 @@ import {
   XIcon,
 } from '@heroicons/react/outline';
 import { LogoutIcon } from '@heroicons/react/solid';
-import { Account } from '@prisma/client';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { Fragment } from 'react';
@@ -31,11 +30,9 @@ function classNames(...classes) {
 export function MobileSidebar({
   sidebarOpen,
   setSidebarOpen,
-  accounts,
 }: {
   sidebarOpen: boolean;
   setSidebarOpen: (sidebarOpen: boolean) => void;
-  accounts: Account[];
 }) {
   const router = useRouter();
 
@@ -94,7 +91,7 @@ export function MobileSidebar({
 
               <nav className="flex-1 px-2 mt-5 space-y-1">
                 <div className="mb-5">
-                  <AccountSelect accounts={accounts} />
+                  <AccountSelect />
                 </div>
 
                 {navigation.map(item => (

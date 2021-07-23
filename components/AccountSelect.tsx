@@ -1,14 +1,20 @@
 import { Menu, Transition } from '@headlessui/react';
 import { CloudIcon } from '@heroicons/react/outline';
 import { ChevronDownIcon } from '@heroicons/react/solid';
-import { Account } from '@prisma/client';
 import { Fragment } from 'react';
+
+import { useAccounts } from '../hooks/useAccounts';
+import { useCurrentAccountId } from './AccountIdContext';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-export default function AccountSelect({ accounts }: { accounts: Account[] }) {
+export default function AccountSelect() {
+  const accountId = useCurrentAccountId();
+  const { accounts } = useAccounts();
+  const currentAccount = accounts.find(acc => acc.id === accountId);
+
   return (
     <Menu as="div" className="relative inline-block w-full text-left">
       {({ open }) => (
@@ -16,7 +22,7 @@ export default function AccountSelect({ accounts }: { accounts: Account[] }) {
           <div>
             <Menu.Button className="inline-flex items-center w-full px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm center hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500">
               <CloudIcon className="w-5 h-5 mr-2 text-gray-400" />
-              <div className="flex-1 font-medium text-left">{accounts[0].name}</div>
+              <div className="flex-1 font-medium text-left">{currentAccount?.name || ''}</div>
               <ChevronDownIcon className="w-5 h-5 ml-2 -mr-1 text-gray-400" aria-hidden="true" />
             </Menu.Button>
           </div>

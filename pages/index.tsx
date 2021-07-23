@@ -5,11 +5,12 @@ import * as React from 'react';
 
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { verifyTokenCookie } from '../lib/jwt';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   // If we're already logged in, just go to the dashboard
-  const token = context.req.cookies.authmojiToken;
-  if (token) {
+  const decodedToken = verifyTokenCookie(context);
+  if (decodedToken) {
     return {
       redirect: {
         destination: '/dashboard',
@@ -17,6 +18,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       },
     };
   }
+
   return {
     props: {},
   };

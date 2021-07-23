@@ -5,13 +5,13 @@ import * as React from 'react';
 
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { getAccountByOwner } from '../../lib/accounts';
 import { isEmailValid } from '../../lib/email';
-import { getURL } from '../../lib/url';
+import { verifyTokenCookie } from '../../lib/jwt';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const token = context.req.cookies.authmojiToken;
-
-  if (!token) {
+  const decodedToken = verifyTokenCookie(context);
+  if (!decodedToken) {
     return {
       redirect: {
         destination: '/',
@@ -20,12 +20,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${getURL()}/api/accounts`, {
-    method: 'get',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const accounts = await res.json();
-  if (accounts.length) {
+  const account = await getAccountByOwner(decodedToken.userId);
+  if (account) {
     return {
       redirect: {
         destination: '/dashboard',
@@ -33,6 +29,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       },
     };
   }
+
+  const token = context.req.cookies.authmojiToken;
 
   return {
     props: {

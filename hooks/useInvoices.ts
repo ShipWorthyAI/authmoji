@@ -1,21 +1,22 @@
-import useSWR from 'swr';
+import { useQuery } from 'react-query';
+
+import { fetchWithToken } from '../lib/fetchWithToken';
 
 export function useInvoices(accountId: string, token: string) {
   const isServer = typeof window === 'undefined';
 
-  const { data, error } = useSWR<Invoice[]>(
-    !isServer && token && accountId ? ['/api/stripe/invoices', token, accountId] : null,
-    () =>
-      fetch(`/api/accounts/${accountId}/invoices`, {
-        method: 'GET',
-        headers: { authorization: `Bearer ${token}` },
-      }).then(r => r.json()),
+  const { data, isError, isLoading } = useQuery<Invoice[]>(
+    [`/api/accounts/${accountId}/invoices`, token],
+    fetchWithToken,
+    {
+      enabled: Boolean(!isServer && token && accountId),
+    },
   );
 
   return {
     invoices: data || [],
-    isLoading: !error && !data,
-    isError: error,
+    isError,
+    isLoading,
   };
 }
 

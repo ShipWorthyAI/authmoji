@@ -8,16 +8,32 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const decodedToken = verifyTokenHeader(req);
   if (!decodedToken) {
     removeTokenCookie(res);
-    res.status(401).json(NOT_AUTHORIZED);
+    return res.status(401).json(NOT_AUTHORIZED);
   }
 
-  if (req.method === 'PUT') {
+  if (req.method === 'GET') {
+    return handleGET(req, res, decodedToken);
+  } else if (req.method === 'PUT') {
     return handlePUT(req, res, decodedToken);
   } else {
-    res.setHeader('Allow', ['PUT']);
+    res.setHeader('Allow', ['GET', 'PUT']);
     res.status(405).json(METHOD_NOT_ALLOWED);
   }
 }
+
+const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+  const account = await prisma.account.findFirst({ where: { ownerId: token.userId } });
+  if (!account) {
+    res.status(404).json(NOT_FOUND);
+  }
+
+  res.status(200).json({
+    id: account.id,
+    name: account.name,
+    domain: account.domain,
+    callbackUrl: account.callbackUrl,
+  });
+};
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const { id } = req.query;

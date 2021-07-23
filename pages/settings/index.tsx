@@ -1,21 +1,22 @@
 import { EyeIcon, EyeOffIcon } from '@heroicons/react/outline';
-import { Account } from '@prisma/client';
 import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Loading } from '../../components/Loading';
+import { AccountResponse, useAccount } from '../../hooks/useAccount';
+import { useUpdateAccount } from '../../hooks/useUpdateAccount';
+import { useUpdateUser } from '../../hooks/useUpdateUser';
+import { useUser } from '../../hooks/useUser';
 import { getLayout } from '../../layouts/SidebarLayout';
-import { verifyToken } from '../../lib/jwt';
+import { getAccountByOwner } from '../../lib/accounts';
+import { verifyTokenCookie } from '../../lib/jwt';
 import prisma from '../../lib/prisma';
-import { getURL } from '../../lib/url';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const token = context.req.cookies.authmojiToken;
-  const decodedToken = verifyToken(token);
-
-  if (!token || !decodedToken) {
+  const decodedToken = verifyTokenCookie(context);
+  if (!decodedToken) {
     return {
       redirect: {
         destination: '/',
@@ -24,12 +25,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${getURL()}/api/accounts`, {
-    method: 'get',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const accounts = await res.json();
-  if (!res.ok || !accounts.length) {
+  const account = await getAccountByOwner(decodedToken.userId);
+  if (!account) {
     return {
       redirect: {
         destination: '/setup',
@@ -38,34 +35,20 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const account = accounts[0];
+  const token = context.req.cookies.authmojiToken;
 
   const accountSecret = await prisma.account.findUnique({ where: { id: account.id } });
-  const user = await prisma.user.findUnique({ where: { id: decodedToken.userId } });
-  if (!user) {
-    return {
-      redirect: {
-        destination: '/',
-        permanent: false,
-      },
-    };
-  }
 
   return {
     props: {
       token,
       secret: accountSecret.secret,
-      account,
-      accounts,
-      user: {
-        id: user.id,
-        name: user.name || '',
-        email: user.email || '',
-      },
+      accountId: account.id,
     },
   };
 }
-export default function Settings({ token, account, secret, user }) {
+export default function Settings({ token, secret }: { token: string; secret: string }) {
+  const { account } = useAccount();
   if (!token || !account) {
     return <Loading />;
   }
@@ -86,38 +69,19 @@ export default function Settings({ token, account, secret, user }) {
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
         <ProjectSettings token={token} account={account} secret={secret} />
 
-        <UserSettings token={token} user={user} />
+        <UserSettings token={token} />
       </div>
     </>
   );
 }
 
-function ProjectSettings({ token, account, secret }: { token: string; account: Account; secret: string }) {
+function ProjectSettings({ token, account, secret }: { token: string; account: AccountResponse; secret: string }) {
   const { register, handleSubmit, formState } = useForm();
 
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isSecretShowing, setIsSecretShowing] = React.useState(false);
+  const { mutate: updateAccount, isLoading: isSubmitting } = useUpdateAccount();
 
-  const onSubmit = async data => {
-    setIsSubmitting(true);
-
-    try {
-      await fetch(`/api/accounts/${account.id}`, {
-        method: 'put',
-        body: JSON.stringify(data),
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${token}`,
-        },
-      });
-
-      // TODO: Handle success message
-    } catch (error) {
-      console.log('Network error', error);
-    }
-
-    setIsSubmitting(false);
-  };
+  const onSubmit = data => updateAccount({ data, token, accountId: account.id });
 
   return (
     <section aria-labelledby="project_settings_heading">
@@ -200,6 +164,7 @@ function ProjectSettings({ token, account, secret }: { token: string; account: A
                   {...register('callbackUrl')}
                   className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   defaultValue={account.callbackUrl}
+                  placeholder="/callback"
                 />
               </div>
             </div>
@@ -226,31 +191,16 @@ function ProjectSettings({ token, account, secret }: { token: string; account: A
   );
 }
 
-function UserSettings({ token, user }: { token: string; user: { id: string; name: string; email: string } }) {
+function UserSettings({ token }: { token: string }) {
+  const { user } = useUser();
+  const { mutate: updateUser, isLoading: isSubmitting } = useUpdateUser(user?.id);
   const { register, handleSubmit, formState } = useForm();
 
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const onSubmit = data => updateUser({ data, token, userId: user.id });
 
-  const onSubmit = async data => {
-    setIsSubmitting(true);
-
-    try {
-      await fetch(`/api/users/${user.id}`, {
-        method: 'put',
-        body: JSON.stringify(data),
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${token}`,
-        },
-      });
-
-      // TODO: Handle success message
-    } catch (error) {
-      console.log('Network error', error);
-    }
-
-    setIsSubmitting(false);
-  };
+  if (!user) {
+    return <Loading />;
+  }
 
   return (
     <section aria-labelledby="account_settings_heading">

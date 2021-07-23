@@ -16,3 +16,14 @@ export const getAccountWithSubscription = (where: Prisma.AccountWhereUniqueInput
     },
   });
 };
+
+export const getAccountByOwner = (ownerId: number) => {
+  if (!ownerId) return;
+
+  return prisma.account.findFirst({
+    where: { ownerId },
+    include: {
+      Subscription: true,
+    },
+  });
+};

@@ -1,14 +1,16 @@
 import { CheckCircleIcon, ExclamationCircleIcon, MinusCircleIcon } from '@heroicons/react/solid';
-import { Account, EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
+import { EmojiSequenceStatus } from '@prisma/client';
 import classNames from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 
 import DashboardFilter from '../../components/DashboardFilter';
 import { Loading } from '../../components/Loading';
+import { useAccount } from '../../hooks/useAccount';
+import { useSequences } from '../../hooks/useSequences';
 import { getLayout } from '../../layouts/SidebarLayout';
-import prisma from '../../lib/prisma';
-import { getURL } from '../../lib/url';
+import { getAccountByOwner } from '../../lib/accounts';
+import { verifyTokenCookie } from '../../lib/jwt';
 
 const StatusIconMap: Record<EmojiSequenceStatus, React.FunctionComponent<React.ComponentProps<'svg'>>> = {
   COMPLETED: CheckCircleIcon,
@@ -17,9 +19,8 @@ const StatusIconMap: Record<EmojiSequenceStatus, React.FunctionComponent<React.C
 };
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const token = context.req.cookies.authmojiToken;
-
-  if (!token) {
+  const decodedToken = verifyTokenCookie(context);
+  if (!decodedToken) {
     return {
       redirect: {
         destination: '/',
@@ -28,12 +29,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const res = await fetch(`${getURL()}/api/accounts`, {
-    method: 'get',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const accounts = await res.json();
-  if (!res.ok || !accounts.length) {
+  const account = await getAccountByOwner(decodedToken.userId);
+  if (!account) {
     return {
       redirect: {
         destination: '/setup',
@@ -42,35 +39,19 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const account = accounts[0];
-
-  const emojiSequences = await prisma.emojiSequence.findMany({ where: { accountId: account.id } });
+  const token = context.req.cookies.authmojiToken;
 
   return {
     props: {
       token,
-      account,
-      accounts,
-      emojiSequences: emojiSequences.map(emojiSequence => ({
-        id: emojiSequence.id,
-        tel: emojiSequence.tel,
-        attempts: emojiSequence.attempts,
-        status: emojiSequence.status,
-        updatedAt: String(emojiSequence.updatedAt),
-      })),
+      accountId: account.id,
     },
   };
 }
 
-export default function Dashboard({
-  account,
-  token,
-  emojiSequences = [],
-}: {
-  account: Account;
-  token: string;
-  emojiSequences: EmojiSequence[];
-}) {
+export default function Dashboard({ accountId, token }: { accountId: string; token: string }) {
+  const { account } = useAccount();
+  const { emojiSequences } = useSequences(accountId, token);
   const [currentFilterDays, setCurrentFilterDays] = React.useState(7);
 
   if (!token || !account) {

@@ -1,22 +1,21 @@
 import { User } from '@prisma/client';
-import useSWR from 'swr';
+import { useQuery } from 'react-query';
 
 import { useToken } from '../components/TokenContext';
-
-const fetchWithToken = (url, token) => {
-  return fetch(url, { headers: { authorization: `Bearer ${token}` } }).then(r => r.json());
-};
+import { fetchWithToken } from '../lib/fetchWithToken';
 
 export function useUser() {
   const token = useToken();
-  const { data, error } = useSWR<Pick<User, 'id' | 'email' | 'emailVerified' | 'name'>>(
-    ['/api/user', token],
-    fetchWithToken,
-  );
+
+  const { data, isError, isLoading } = useQuery<UserResponse>([`/api/user`, token], fetchWithToken, {
+    enabled: Boolean(token),
+  });
 
   return {
     user: data,
-    isLoading: !error && !data,
-    isError: error,
+    isError,
+    isLoading,
   };
 }
+
+type UserResponse = Pick<User, 'id' | 'email' | 'emailVerified' | 'name'>;

@@ -1,11 +1,16 @@
 import { CookieSerializeOptions, serialize } from 'cookie';
-import { NextApiResponse } from 'next';
+import { NextApiResponse, NextPageContext } from 'next';
 
 /**
  * This sets `cookie` using the `res` object
  */
 
-export const setCookie = (res: NextApiResponse, name: string, value: unknown, options: CookieSerializeOptions = {}) => {
+export const setCookie = (
+  res: NextApiResponse | NextPageContext['res'],
+  name: string,
+  value: unknown,
+  options: CookieSerializeOptions = {},
+) => {
   const stringValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
 
   if ('maxAge' in options) {

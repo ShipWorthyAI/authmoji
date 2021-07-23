@@ -30,11 +30,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 }
 
 const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
-  const user = await prisma.user.findUnique({ where: { id: token.userId } });
-  if (!user) {
-    res.status(404).json(NOT_FOUND);
-  }
-
   const accounts = await prisma.account.findMany({ where: { ownerId: token.userId } });
   if (!accounts) {
     res.status(404).json(NOT_FOUND);
@@ -46,9 +41,7 @@ const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: Auth
         id: account.id,
         name: account.name,
         domain: account.domain,
-        stripeCustomerId: account.stripeCustomerId,
         callbackUrl: account.callbackUrl,
-        email: user.email,
       };
     }),
   );

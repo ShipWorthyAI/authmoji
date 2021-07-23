@@ -1,7 +1,8 @@
 import jwt, { JwtPayload } from 'jsonwebtoken';
-import { NextApiRequest, NextApiResponse } from 'next';
+import { GetServerSidePropsContext, NextApiRequest, NextApiResponse, NextPageContext } from 'next';
 
 import { setCookie } from './cookie';
+import { getURL } from './url';
 
 export const JWT_TOKEN_NAME = process.env.JWT_TOKEN_NAME || 'authmojiToken';
 
@@ -17,9 +18,26 @@ export const verifyTokenHeader = (req: NextApiRequest): AuthmojiToken | null => 
   return verifyToken(req.headers.authorization?.split(' ')[1]);
 };
 
-export const verifyToken = (token: string): AuthmojiToken | null => {
+export const verifyTokenCookie = (context: GetServerSidePropsContext): AuthmojiToken | null => {
+  const token = context.req.cookies.authmojiToken;
+
+  const decodedToken = verifyToken(token);
+  if (!decodedToken) {
+    removeTokenCookie(context.res);
+
+    return null;
+  }
+
+  return decodedToken;
+};
+
+export const verifyToken = (token?: string): AuthmojiToken | null => {
+  if (!token) return null;
+
   try {
-    const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET, {
+      issuer: getURL(),
+    });
     if (typeof decodedToken === 'string') {
       // Malformed token
       console.log('lib/jwt/verifyToken malformed token', decodedToken);
@@ -42,7 +60,7 @@ export const signToken = user => {
     },
     process.env.JWT_SECRET,
     {
-      issuer: 'authmoji',
+      issuer: getURL(),
       subject: `${user.id}`,
       expiresIn, // 7 days
     },
@@ -59,7 +77,7 @@ export const setTokenCookie = (res: NextApiResponse, token: string) => {
   });
 };
 
-export const removeTokenCookie = (res: NextApiResponse) => {
+export const removeTokenCookie = (res: NextApiResponse | NextPageContext['res']) => {
   setCookie(res, JWT_TOKEN_NAME, '', {
     httpOnly: true,
     maxAge: -1, // Expire immediately
