@@ -89,7 +89,7 @@ function ProjectSettings({ token, account, secret }: { token: string; account: A
             <div className="grid grid-cols-4 gap-6 mt-6">
               <div className="col-span-4 sm:col-span-2">
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 select-none">
-                  Company name
+                  Name
                 </label>
                 <input
                   {...register('name')}
@@ -97,6 +97,58 @@ function ProjectSettings({ token, account, secret }: { token: string; account: A
                   className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   defaultValue={account.name}
                 />
+
+                <p className="mt-2 text-sm text-gray-500" id="callback-url-description">
+                  Name displayed on the Authmoji verification page.
+                </p>
+              </div>
+
+              <div className="col-span-4 sm:col-span-2">
+                <label htmlFor="secret" className="block text-sm font-medium text-gray-700 select-none">
+                  Project ID
+                </label>
+
+                <div className="flex mt-1 rounded-md shadow-sm">
+                  <div className="relative flex items-stretch flex-grow focus-within:z-10">
+                    <input
+                      type="text"
+                      name="id"
+                      id="id"
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-none shadow-sm rounded-l-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      defaultValue={account.id}
+                      readOnly
+                    />
+                  </div>
+                </div>
+
+                <p className="mt-2 text-sm text-gray-500" id="callback-url-description">
+                  Unique identifier for your project.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-6 mt-6">
+              <div className="col-span-4 sm:col-span-2">
+                <div>
+                  <label htmlFor="callbackUrl" className="block text-sm font-medium text-gray-700">
+                    Callback URL
+                  </label>
+                  <div className="flex mt-1 rounded-md shadow-sm">
+                    <span className="inline-flex items-center px-3 text-gray-500 border border-r-0 border-gray-300 rounded-l-md bg-gray-50 sm:text-sm">
+                      https://{account.domain}
+                    </span>
+                    <input
+                      type="text"
+                      {...register('callbackUrl')}
+                      className="flex-1 block w-full min-w-0 px-3 py-2 border-gray-300 rounded-none rounded-r-md focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      defaultValue={account.callbackUrl}
+                      placeholder="/callback"
+                    />
+                  </div>
+                  <p className="mt-2 text-sm text-gray-500" id="callback-url-description">
+                    The callback URL to send your users to after they've verified their phone number.
+                  </p>
+                </div>
               </div>
 
               <div className="col-span-4 sm:col-span-2">
@@ -131,33 +183,10 @@ function ProjectSettings({ token, account, secret }: { token: string; account: A
                     )}
                   </button>
                 </div>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-4 gap-6 mt-6">
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="domain" className="block text-sm font-medium text-gray-700 select-none">
-                  Website domain
-                </label>
-                <input
-                  type="text"
-                  {...register('domain')}
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  defaultValue={account.domain}
-                />
-              </div>
-
-              <div className="col-span-4 sm:col-span-2">
-                <label htmlFor="callbackUrl" className="block text-sm font-medium text-gray-700 select-none">
-                  Callback URL
-                </label>
-                <input
-                  type="text"
-                  {...register('callbackUrl')}
-                  className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  defaultValue={account.callbackUrl}
-                  placeholder="/callback"
-                />
+                <p className="mt-2 text-sm text-gray-500" id="callback-url-description">
+                  Secret key used to autenticate with the Authmoji API and verify callback tokens.
+                </p>
               </div>
             </div>
           </div>

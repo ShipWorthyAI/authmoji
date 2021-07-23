@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
+import * as URI from 'urijs';
 
 import {
   BAD_REQUEST,
@@ -71,6 +72,25 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
     });
   }
 
+  let parsedHostname;
+  try {
+    parsedHostname = new URI.default(domain.startsWith('http') ? domain : `http://${domain}`)
+      .preventInvalidHostname(true)
+      .hostname();
+  } catch (e) {
+    return res.status(400).json({
+      ...BAD_REQUEST,
+      message: 'Website domain must be a valid hostname.',
+    });
+  }
+
+  if (!parsedHostname) {
+    return res.status(400).json({
+      ...BAD_REQUEST,
+      message: 'Website domain is required.',
+    });
+  }
+
   try {
     const user = await prisma.user.update({
       where: {
@@ -83,7 +103,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
     const account = await prisma.account.create({
       data: {
         name,
-        domain, // TODO: need to sanitize this domain
+        domain: parsedHostname,
         ownerId: user.id,
       },
     });

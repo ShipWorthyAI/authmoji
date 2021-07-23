@@ -65,7 +65,7 @@ model Account {
 
   domain      String  @unique
   secret      String  @unique @default(uuid())
-  callbackUrl String? @unique
+  callbackUrl String?
 
   totalSequences          Int @default(0)
   totalSequencesFailed    Int @default(0)

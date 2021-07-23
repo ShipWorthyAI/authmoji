@@ -135,7 +135,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
             type="text"
             id="domain"
             name="domain"
-            placeholder="Website domain"
+            placeholder="Domain (www.example.com)"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
               {
