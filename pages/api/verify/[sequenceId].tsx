@@ -1,6 +1,7 @@
 import { EmojiSequenceStatus } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import { NextApiRequest, NextApiResponse } from 'next';
+import * as URI from 'urijs';
 
 import { setCookie } from '../../../lib/cookie';
 import { INCORRECT_SEQUENCE, MAX_ATTEMPTS, METHOD_NOT_ALLOWED, NOT_FOUND, SUCCESS } from '../../../lib/errors';
@@ -99,10 +100,13 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       );
 
       // Redirect to callback url with code
+      const redirect = new URI.default(account.domain)
+        .pathname(account.callbackUrl ? account.callbackUrl : '/callback')
+        .search({ code })
+        .toString();
+
       res.status(200).json({
-        redirect: account.callbackUrl
-          ? `${account.callbackUrl}?code=${code}`
-          : `${account.domain}/callback?code=${code}`,
+        redirect,
       });
     } else {
       // Increment the user and verify their tel

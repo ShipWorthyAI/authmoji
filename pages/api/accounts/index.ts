@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 import * as URI from 'urijs';
 
@@ -72,11 +73,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
     });
   }
 
-  let parsedHostname;
+  let parsedHost;
   try {
-    parsedHostname = new URI.default(domain.startsWith('http') ? domain : `http://${domain}`)
+    parsedHost = new URI.default(domain.startsWith('http') ? domain : `http://${domain}`)
       .preventInvalidHostname(true)
-      .hostname();
+      .authority();
   } catch (e) {
     return res.status(400).json({
       ...BAD_REQUEST,
@@ -84,7 +85,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
     });
   }
 
-  if (!parsedHostname) {
+  if (!parsedHost) {
     return res.status(400).json({
       ...BAD_REQUEST,
       message: 'Website domain is required.',
@@ -92,7 +93,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
   }
 
   try {
-    const user = await prisma.user.update({
+    await prisma.user.update({
       where: {
         id: token.userId,
       },
@@ -100,19 +101,38 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: Auth
         email,
       },
     });
+  } catch (error) {
+    console.log('Error creating account', { error, body: req.body });
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        return res.status(400).json({ ...BAD_REQUEST, message: 'This email has already been claimed.' });
+      }
+    }
+
+    return res.status(500).json(INTERNAL_ERROR);
+  }
+
+  try {
     const account = await prisma.account.create({
       data: {
         name,
-        domain: parsedHostname,
-        ownerId: user.id,
+        domain: parsedHost,
+        ownerId: token.userId,
       },
     });
 
-    console.log('Successfully created an account', { user, account });
+    console.log('Successfully created an account', { user: token.userId, email, account });
 
     return res.status(201).json(SUCCESS);
   } catch (error) {
     console.log('Error creating account', { error, body: req.body });
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        return res.status(400).json({ ...BAD_REQUEST, message: 'This domain has already been claimed.' });
+      }
+    }
 
     return res.status(500).json(INTERNAL_ERROR);
   }
