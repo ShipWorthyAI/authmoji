@@ -32,6 +32,8 @@ export default function IndexPage() {
   const isValid = sanitizedNumber.length === 10;
 
   const onSubmit = async () => {
+    if (!isValid) return;
+
     setIsSubmitting(true);
 
     router.push(`/verify/${sanitizedNumber}`);

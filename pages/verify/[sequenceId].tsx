@@ -110,7 +110,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
         setError('');
 
         if (data.redirect) {
-          router.replace(data.redirect);
+          window.location.href = data.redirect;
         } else {
           router.push('/dashboard');
         }
