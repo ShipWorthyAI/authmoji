@@ -6,7 +6,6 @@ import prisma from '../../../../lib/prisma';
 
 const sequences = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method === 'GET') {
-    console.log('get sequences');
     const decodedToken = verifyTokenHeader(req);
     if (!decodedToken) {
       removeTokenCookie(res);
