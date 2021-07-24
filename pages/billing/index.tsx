@@ -282,7 +282,7 @@ function BillingHistory({ token, accountId }: { accountId: string; token: string
 }
 
 const plans = [
-  { id: null, name: 'Basic', prices: [{ price: 'Free', limit: '' }], features: ['Up to 1000 auths'] },
+  { id: '', name: 'Basic', prices: [{ price: 'Free', limit: '' }], features: ['Up to 1000 auths'] },
   {
     id: 'price_1JDwUaEXDreSrPKm2mQNObnq', // TODO: dynamically fetch from stripe
     name: 'Standard',
