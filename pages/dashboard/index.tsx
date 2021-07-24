@@ -241,7 +241,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                       );
                     })
                 ) : (
-                  <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
+                  <div className="flex items-center flex-1 p-5 text-gray-500">
                     <span className="text-sm">
                       No auths yet! Learn how to get started{' '}
                       <a

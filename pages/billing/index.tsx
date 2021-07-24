@@ -267,7 +267,7 @@ function BillingHistory({ token, accountId }: { accountId: string; token: string
                   );
                 })
               ) : (
-                <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
+                <div className="flex items-center flex-1 p-5 text-gray-500">
                   <span className="text-sm">
                     {isLoading ? 'Loading...' : 'Subscribe to a plan to see your billing history.'}
                   </span>
