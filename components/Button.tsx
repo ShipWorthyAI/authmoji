@@ -10,7 +10,7 @@ export const Button: React.FC<{
     <button
       className={cn(
         className,
-        'rounded-xl text-center p-4 text-white text-xl outline-none focus:outline-none w-72 bg-blue-500 font-semibold focus:ring',
+        'rounded-xl text-center p-4 text-white text-xl outline-none focus:outline-none w-72 bg-indigo-500 font-semibold focus:ring',
         {
           'bg-opacity-75': disabled,
           'cursor-pointer': !disabled,

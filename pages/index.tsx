@@ -43,21 +43,25 @@ export default function IndexPage() {
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🔑" title="Enter your phone number" subtitle="You'll receive a text">
+      <Card
+        emoji="🔑"
+        title="Sign in with your mobile number"
+        subtitle="You'll receive a unqiue Authmoji sequence to sign in"
+      >
         <div className="mt-8 w-72">
           <input
             type="tel"
             id="phone"
             name="phone"
             pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
-            placeholder="xxx-xxx-xxxx"
+            placeholder="555-555-5555"
             required
             autoFocus
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
               {
                 'ring ring-green-400 focus:ring-green-400': isValid,
-                'focus:ring focus:ring-blue-400': !isValid,
+                'focus:ring focus:ring-indigo-400': !isValid,
               },
             )}
             value={phoneNumber}

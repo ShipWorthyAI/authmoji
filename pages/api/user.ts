@@ -31,5 +31,6 @@ const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: Auth
     name: user.name,
     email: user.email,
     emailVerified: user.emailVerified,
+    tel: user.tel,
   });
 };

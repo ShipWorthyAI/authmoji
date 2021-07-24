@@ -155,7 +155,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🔑" title="Two-Step Authentication" subtitle="Tap the emojis in the order they were texted to you.">
+      <Card emoji="🔑" title="Check your mobile phone" subtitle="Tap the emojis in the order they were texted to you.">
         {isMaxAttempts ? (
           <div className="p-5 mt-8 text-center border w-72 bg-red-50 rounded-xl">
             <div className="text-5xl">🚫</div>
@@ -173,7 +173,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
                   className={cn(
                     'h-16 w-16 flex items-center justify-center rounded-xl text-4xl border cursor-pointer focus:outline-none relative overflow-hidden',
                     {
-                      'ring ring-blue-400 border-blue-500': selectedEmojis.includes(emoji),
+                      'ring ring-indigo-400 border-indigo-500': selectedEmojis.includes(emoji),
                     },
                   )}
                   onClick={() => {
@@ -190,7 +190,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
                   <div>{emoji}</div>
 
                   {selectedEmojis.includes(emoji) && (
-                    <div className="absolute w-6 h-6 pb-1 pr-1 text-sm font-bold text-center text-white bg-blue-500 rounded -bottom-1 -right-1">
+                    <div className="absolute w-6 h-6 pb-1 pr-1 text-sm font-bold text-center text-white bg-indigo-500 rounded -bottom-1 -right-1">
                       {selectedEmojis.indexOf(emoji) + 1}
                     </div>
                   )}

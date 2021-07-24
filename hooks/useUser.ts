@@ -18,4 +18,4 @@ export function useUser() {
   };
 }
 
-type UserResponse = Pick<User, 'id' | 'email' | 'emailVerified' | 'name'>;
+type UserResponse = Pick<User, 'id' | 'email' | 'emailVerified' | 'name' | 'tel'>;

@@ -1,6 +1,7 @@
-import { CheckCircleIcon, ExclamationCircleIcon, MinusCircleIcon } from '@heroicons/react/solid';
+import { CheckCircleIcon, ExclamationCircleIcon, ExclamationIcon, MinusCircleIcon } from '@heroicons/react/solid';
 import { EmojiSequenceStatus } from '@prisma/client';
 import classNames from 'clsx';
+import copy from 'copy-to-clipboard';
 import { GetServerSidePropsContext } from 'next';
 import * as React from 'react';
 
@@ -9,6 +10,7 @@ import DashboardFilter from '../../components/DashboardFilter';
 import { Loading } from '../../components/Loading';
 import { useAccount } from '../../hooks/useAccount';
 import { useSequences } from '../../hooks/useSequences';
+import { useUser } from '../../hooks/useUser';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { getAccountByOwner } from '../../lib/accounts';
 import { verifyTokenCookie } from '../../lib/jwt';
@@ -46,11 +48,13 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       token,
       accountId: account.id,
+      secret: account.secret,
     },
   };
 }
 
-export default function Dashboard({ accountId, token }: { accountId: string; token: string }) {
+export default function Dashboard({ accountId, token, secret }: { accountId: string; token: string; secret: string }) {
+  const { user } = useUser();
   const { account } = useAccount();
   const { emojiSequences } = useSequences(accountId, token);
   const [currentFilterDays, setCurrentFilterDays] = React.useState(7);
@@ -117,6 +121,56 @@ export default function Dashboard({ accountId, token }: { accountId: string; tok
       </AccountHeader>
 
       <div className="px-4 py-6 mx-auto max-w-7xl sm:px-6 md:px-8">
+        {!emojiSequences.length && (
+          <div className="mb-5">
+            <DashboardCard
+              icon={<ExclamationIcon className="w-6 h-6 mr-1 text-yellow-300" />}
+              title="Waiting for data..."
+            >
+              <div className="p-4">
+                <div className="text-sm">Get started by sending an Authmoji sequence to yourself:</div>
+
+                <div className="my-3 -mx-4">
+                  <pre
+                    className="p-4 text-sm bg-gray-200"
+                    style={{ fontFamily: 'monospace' }}
+                    onCopy={e => {
+                      e.preventDefault();
+
+                      copy(`curl --request POST
+  --url https://app.authmoji.com/api/sequence/${user?.tel}
+  --header 'Authorization: ${secret}
+  --header 'Content-Type: application/json'
+`);
+                    }}
+                  >
+                    {`curl --request POST
+  --url https://app.authmoji.com/api/sequence/${user?.tel}
+  --header 'Authorization: *********'
+  --header 'Content-Type: application/json'
+`}
+                  </pre>
+                </div>
+
+                <div className="text-gray-500">
+                  <span className="text-sm">
+                    For more information, please see our
+                    <a
+                      className="ml-1 font-medium underline"
+                      href="https://docs.authmoji.com"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      documentation
+                    </a>
+                    .
+                  </span>
+                </div>
+              </div>
+            </DashboardCard>
+          </div>
+        )}
+
         <div className="container grid flex-wrap grid-cols-1 gap-5 mb-5 sm:grid-cols-2">
           <BarGraphCard title="Auths" total={totalSequencesInDateFilter} percentChange={100} lastXDays={lastXDays}>
             {lastXDays.map(date => {
@@ -190,7 +244,12 @@ export default function Dashboard({ accountId, token }: { accountId: string; tok
                   <div className="flex items-center justify-center flex-1 p-5 text-gray-500">
                     <span className="text-sm">
                       No auths yet! Learn how to get started{' '}
-                      <a className="font-medium underline" href="https://authmoji.com" target="_blank" rel="noreferrer">
+                      <a
+                        className="font-medium underline"
+                        href="https://docs.authmoji.com"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
                         here
                       </a>
                       .
@@ -264,7 +323,8 @@ const BarGraphCard: React.FC<{ title: string; total?: number; percentChange?: nu
   );
 };
 
-const DashboardCard: React.FC<{ title: string; total?: number; percentChange?: number }> = ({
+const DashboardCard: React.FC<{ title?: string; total?: number; percentChange?: number; icon?: any }> = ({
+  icon,
   title,
   total,
   // percentChange,
@@ -272,13 +332,16 @@ const DashboardCard: React.FC<{ title: string; total?: number; percentChange?: n
 }) => {
   return (
     <div className="flex-1 w-full bg-white rounded-lg shadow-md">
-      <div className="relative flex items-center px-4 py-5 border-b border-gray-200 sm:px-6">
-        <h3 className="flex-1 text-lg font-medium leading-6 text-gray-900">{title}</h3>
-        {typeof total === 'number' ? (
-          <div>
-            <div className="flex flex-row items-start">
-              <div className="text-4xl font-extrabold leading-none text-gray-700">{total}</div>
-              {/* <div
+      {title && (
+        <div className="relative flex items-center px-4 py-5 border-b border-gray-200 sm:px-6">
+          <h3 className="flex items-center flex-1 text-lg font-medium leading-6 text-gray-900">
+            {icon} {title}
+          </h3>
+          {typeof total === 'number' ? (
+            <div>
+              <div className="flex flex-row items-start">
+                <div className="text-4xl font-extrabold leading-none text-gray-700">{total}</div>
+                {/* <div
                 className={classNames('ml-1 text-sm font-bold', {
                   'text-gray-500': percentChange === 0,
                   'text-red-500': percentChange < 0,
@@ -289,10 +352,11 @@ const DashboardCard: React.FC<{ title: string; total?: number; percentChange?: n
                 {percentChange === 0 ? '' : percentChange > 0 ? '+' : '-'}
                 {percentChange}%
               </div> */}
+              </div>
             </div>
-          </div>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      )}
       {children}
     </div>
   );

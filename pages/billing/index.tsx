@@ -40,7 +40,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       token,
       accountId: account.id,
-      priceId: account.Subscription?.priceId,
+      priceId: account.Subscription?.priceId || '',
     },
   };
 }
@@ -288,6 +288,7 @@ const plans = [
     name: 'Standard',
     prices: [{ price: '$19', limit: '/ 1000 auths' }],
     features: ['Unlimited Auths', 'Email Support'],
+    disabled: true,
   },
   {
     id: '2',
