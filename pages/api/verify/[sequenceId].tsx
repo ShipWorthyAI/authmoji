@@ -100,8 +100,10 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       );
 
       // Redirect to callback url with code
-      const redirect = new URI.default(account.domain)
-        .pathname(account.callbackUrl ? account.callbackUrl : '/callback')
+      const redirect = new URI.default()
+        .protocol(process.env.NODE_ENV === 'development' ? 'http' : 'https')
+        .authority(account.domain)
+        .path(account.callbackUrl ? account.callbackUrl : '/callback')
         .search({ code })
         .toString();
 

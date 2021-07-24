@@ -56,7 +56,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
       return {
         redirect: {
-          destination: account.callbackUrl || 'https://authmoji.com',
+          destination: account.domain + (account.callbackUrl || 'callback'),
           permanent: false,
         },
       };
@@ -132,6 +132,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
   };
 
   const handleResendCode = async () => {
+    // TODO: Handle re-sending codes for account id or redirect back to callback url
     setIsSubmitting(true);
 
     try {
