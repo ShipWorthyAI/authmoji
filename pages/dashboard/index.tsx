@@ -146,12 +146,12 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
 
                       copy(
                         `curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
--H 'Authorization: ${secret}'`,
+  -H 'Authorization: ${secret}'`,
                       );
                     }}
                   >
                     {`curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
--H 'Authorization: **********'`}
+  -H 'Authorization: **********'`}
                   </pre>
                 </div>
 
@@ -160,7 +160,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                     For more information, please see our
                     <a
                       className="ml-1 font-medium underline"
-                      href="https://docs.authmoji.com"
+                      href="https://authmoji.com/docs"
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -249,7 +249,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                       No auths yet! Learn how to get started{' '}
                       <a
                         className="font-medium underline"
-                        href="https://docs.authmoji.com"
+                        href="https://authmoji.com/docs"
                         target="_blank"
                         rel="noreferrer"
                       >

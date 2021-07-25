@@ -4,6 +4,7 @@ import {
   CogIcon,
   CreditCardIcon,
   HomeIcon,
+  LightBulbIcon,
   SupportIcon,
   UsersIcon,
   XIcon,
@@ -122,6 +123,20 @@ export function MobileSidebar({
 
               <div className="px-2 py-1 space-y-1">
                 <a
+                  href="mailto:feedback@authmoji.com"
+                  className={classNames(
+                    'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                    'group flex items-center px-2 py-2 text-base font-medium rounded-md',
+                  )}
+                >
+                  <LightBulbIcon
+                    className={classNames('text-gray-400 group-hover:text-gray-500', 'mr-4 flex-shrink-0 h-6 w-6')}
+                    aria-hidden="true"
+                  />
+                  Feedback
+                </a>
+
+                <a
                   href="mailto:support@authmoji.com"
                   className={classNames(
                     'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
@@ -136,7 +151,7 @@ export function MobileSidebar({
                 </a>
 
                 <a
-                  href="https://docs.authmoji.com/"
+                  href="https://authmoji.com/docs"
                   className={classNames(
                     'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
                     'group flex items-center px-2 py-2 text-base font-medium rounded-md',

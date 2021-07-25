@@ -1,5 +1,5 @@
 import { Menu, Transition } from '@headlessui/react';
-import { CogIcon, CreditCardIcon, HomeIcon, UsersIcon } from '@heroicons/react/solid';
+import { ChevronRightIcon, CogIcon, CreditCardIcon, HomeIcon, UsersIcon } from '@heroicons/react/solid';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React, { Fragment } from 'react';
@@ -85,9 +85,9 @@ function UserMenu() {
       {({ open }) => (
         <>
           <Menu.Button className="w-full">
-            <div className="flex items-center p-4 text-left">
+            <div className="flex items-center p-4 text-left group">
               <div className="text-2xl">😄</div>
-              <div className="ml-3 overflow-hidden">
+              <div className="flex-1 ml-3 overflow-hidden">
                 <p className="text-sm font-medium text-gray-700 truncate group-hover:text-gray-900">
                   {user.name || user.email}
                 </p>
@@ -96,6 +96,8 @@ function UserMenu() {
                   <p className="text-xs font-medium text-gray-500 truncate group-hover:text-gray-700">{user.email}</p>
                 )}
               </div>
+
+              <ChevronRightIcon className="w-5 h-5 ml-2 text-gray-500 group-hover:text-gray-700" />
             </div>
           </Menu.Button>
 
@@ -112,7 +114,7 @@ function UserMenu() {
             <Menu.Items
               static
               className="absolute z-50 w-56 mt-2 origin-bottom bg-white divide-y divide-gray-100 rounded-md shadow-lg bottom-3 ring-1 ring-black ring-opacity-5 focus:outline-none"
-              style={{ left: '230px' }}
+              style={{ left: '240px' }}
             >
               <div className="py-1">
                 <Link href="/settings">
@@ -134,6 +136,20 @@ function UserMenu() {
                 <Menu.Item>
                   {({ active }) => (
                     <a
+                      href="mailto:feedback@authmoji.com"
+                      className={classNames(
+                        active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
+                        'block px-4 py-2 text-sm',
+                      )}
+                    >
+                      Feedback
+                    </a>
+                  )}
+                </Menu.Item>
+
+                <Menu.Item>
+                  {({ active }) => (
+                    <a
                       href="mailto:support@authmoji.com"
                       className={classNames(
                         active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
@@ -148,7 +164,7 @@ function UserMenu() {
                 <Menu.Item>
                   {({ active }) => (
                     <a
-                      href="https://docs.authmoji.com/"
+                      href="https://authmoji.com/docs"
                       className={classNames(
                         active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                         'block px-4 py-2 text-sm',
