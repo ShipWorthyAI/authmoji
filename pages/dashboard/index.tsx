@@ -134,21 +134,24 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                   <pre
                     className="p-4 text-sm bg-gray-200"
                     style={{ fontFamily: 'monospace' }}
+                    onClick={e => {
+                      const range = document.createRange();
+                      const sel = window.getSelection();
+                      range.selectNodeContents(e.currentTarget);
+                      sel.removeAllRanges();
+                      sel.addRange(range);
+                    }}
                     onCopy={e => {
                       e.preventDefault();
 
-                      copy(`curl --request POST
-  --url https://app.authmoji.com/api/sequence/${user?.tel}
-  --header 'Authorization: ${secret}
-  --header 'Content-Type: application/json'
-`);
+                      copy(
+                        `curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
+-H 'Authorization: ${secret}'`,
+                      );
                     }}
                   >
-                    {`curl --request POST
-  --url https://app.authmoji.com/api/sequence/${user?.tel}
-  --header 'Authorization: *********'
-  --header 'Content-Type: application/json'
-`}
+                    {`curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
+-H 'Authorization: **********'`}
                   </pre>
                 </div>
 
