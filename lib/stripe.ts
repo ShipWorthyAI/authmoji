@@ -152,3 +152,27 @@ export const updateStripeUsage = async (subscriptionId: string) => {
   idempotency key ${idempotencyKey}: ${error.toString()}`);
   }
 };
+
+export const getPrices = async (): Promise<
+  Array<{
+    id: string;
+    name: string;
+    price: string;
+    features: string;
+    limit: string;
+  }>
+> => {
+  const prices = await prisma.price.findMany({
+    where: {
+      active: true,
+    },
+  });
+
+  return prices.map(price => ({
+    id: price.id,
+    name: price.description,
+    price: `$${price.unitAmount / 100}`,
+    features: price.metadata['features'],
+    limit: price.metadata['limit'],
+  }));
+};

@@ -11,6 +11,7 @@ import { useInvoices } from '../../hooks/useInvoices';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { getAccountByOwner } from '../../lib/accounts';
 import { verifyTokenCookie } from '../../lib/jwt';
+import { getPrices } from '../../lib/stripe';
 import { getStripe } from '../../lib/stripe-client';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
@@ -34,6 +35,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
+  const stripePrices = await getPrices();
+
   const token = context.req.cookies.authmojiToken;
 
   return {
@@ -41,10 +44,44 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       token,
       accountId: account.id,
       priceId: account.Subscription?.priceId || '',
+      prices: [
+        { id: '', name: 'Basic', price: 'Free', limit: '', features: 'Up to 1000 auths' },
+
+        ...stripePrices,
+
+        {
+          id: 'pro',
+          name: 'Pro',
+          price: '',
+          limit: '',
+          features: 'Unlimited Auths · Priority Support · Teams · Custom Branding',
+          disabled: true,
+        },
+      ],
     },
   };
 }
-export default function Billing({ token, accountId, priceId }: { token: string; accountId: string; priceId?: string }) {
+
+type Price = {
+  id: string;
+  name: string;
+  price: number;
+  features: string;
+  limit: string;
+  disabled?: boolean;
+};
+
+export default function Billing({
+  token,
+  accountId,
+  priceId,
+  prices,
+}: {
+  token: string;
+  accountId: string;
+  prices: Price[];
+  priceId?: string;
+}) {
   const { account } = useAccount();
   if (!token || !account) {
     return <Loading />;
@@ -55,14 +92,24 @@ export default function Billing({ token, accountId, priceId }: { token: string; 
       <AccountHeader title="Billing" />
 
       <div className="px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 md:px-8">
-        <PlanSelection token={token} accountId={accountId} priceId={priceId} />
+        <PlanSelection token={token} accountId={accountId} priceId={priceId} prices={prices} />
         <BillingHistory token={token} accountId={accountId} />
       </div>
     </>
   );
 }
 
-function PlanSelection({ token, accountId, priceId }: { token: string; accountId: string; priceId?: string }) {
+function PlanSelection({
+  token,
+  accountId,
+  priceId,
+  prices,
+}: {
+  token: string;
+  accountId: string;
+  priceId?: string;
+  prices: Price[];
+}) {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPriceId, setSelectedPriceId] = useState(priceId);
   const isDisabled = selectedPriceId === priceId || isLoading;
@@ -122,7 +169,7 @@ function PlanSelection({ token, accountId, priceId }: { token: string; accountId
               <RadioGroup.Label className="sr-only">Authmoji Plan</RadioGroup.Label>
 
               <div className="relative space-y-4">
-                {plans.map(plan => (
+                {prices.map(plan => (
                   <RadioGroup.Option
                     key={plan.id}
                     value={plan.id}
@@ -136,7 +183,7 @@ function PlanSelection({ token, accountId, priceId }: { token: string; accountId
                   >
                     {({ checked }) => (
                       <>
-                        <div className="flex items-center">
+                        <div className="flex flex-wrap items-center md:flex-nowrap">
                           <div className="flex-1 text-sm">
                             <RadioGroup.Label as="div" className="font-medium text-gray-900">
                               <div className="flex items-center">
@@ -156,29 +203,23 @@ function PlanSelection({ token, accountId, priceId }: { token: string; accountId
                           </div>
 
                           <RadioGroup.Description as="div" className="flex-1 space-y-1">
-                            {plan.prices.map(price => (
-                              <div key={price.price} className="flex items-center text-sm text-center">
-                                <div className="font-medium text-gray-900">{price.price}</div>
-                                <div className="ml-2 text-gray-500">{price.limit}</div>
+                            {plan.price && (
+                              <div className="flex items-center mx-2 text-sm text-center whitespace-nowrap">
+                                <div className="font-medium text-gray-900">{plan.price}</div>
+                                {plan.limit && <div className="ml-2 text-gray-500">/ {plan.limit}</div>}
                               </div>
-                            ))}
+                            )}
                           </RadioGroup.Description>
 
                           <RadioGroup.Description
                             as="div"
                             className={classNames(
                               checked ? 'text-orange-700' : 'text-gray-500',
-                              'flex flex-wrap lg:flex-nowrap justify-end space-x-2 flex-1 ml-6 pl-1 text-sm md:ml-0 md:pl-0 text-right',
+                              plan.price ? 'flex-1' : 'flex-grow',
+                              'flex flex-wrap lg:flex-nowrap justify-start sm:justify-end space-x-2 ml-0 text-sm sm:ml-6 text-left sm:text-right mt-1 sm:mt-0',
                             )}
                           >
-                            {plan.features.map((feature, index) => (
-                              <React.Fragment key={index}>
-                                <div className="whitespace-nowrap">{feature}</div>
-                                <div className="hidden sm:block">
-                                  {plan.features.length > 1 && index < plan.features.length - 1 ? ' · ' : ''}
-                                </div>
-                              </React.Fragment>
-                            ))}
+                            {plan.features && <div className="lg:whitespace-nowrap">{plan.features}</div>}
                           </RadioGroup.Description>
                         </div>
 
@@ -280,26 +321,5 @@ function BillingHistory({ token, accountId }: { accountId: string; token: string
     </section>
   );
 }
-
-const plans = [
-  { id: '', name: 'Basic', prices: [{ price: 'Free', limit: '' }], features: ['Up to 1000 auths'] },
-  {
-    id: 'price_1JDwUaEXDreSrPKm2mQNObnq', // TODO: dynamically fetch from stripe
-    name: 'Standard',
-    prices: [{ price: '$19', limit: '/ 1000 auths' }],
-    features: ['Unlimited Auths', 'Email Support'],
-    disabled: true,
-  },
-  {
-    id: '2',
-    name: 'Pro',
-    prices: [
-      // { price: '$99', limit: '/ month' },
-      // { price: '$19', limit: '/ 1000 auths' },
-    ],
-    features: ['Unlimited Auths', 'Priority Support', 'Teams', 'Custom Branding'],
-    disabled: true,
-  },
-];
 
 Billing.getLayout = getLayout;
