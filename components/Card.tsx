@@ -14,8 +14,8 @@ export const Card = React.memo<{ emoji: string; title: string; subtitle?: string
           {emoji}
         </div>
 
-        <div className="mt-6 text-xl font-semibold">{title}</div>
-        {subtitle && <div className="w-2/3 mt-2 text-center text-gray-400 text-muted">{subtitle}</div>}
+        <div className="mt-6 text-xl font-semibold text-center">{title}</div>
+        {subtitle && <div className="w-full mt-2 text-center text-gray-400 sm:w-2/3 text-muted">{subtitle}</div>}
 
         {children}
       </div>
