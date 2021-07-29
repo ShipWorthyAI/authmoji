@@ -24,7 +24,10 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     if (response.ok) {
       const props = await response.json();
       return {
-        props,
+        redirect: {
+          destination: `/verify/${props.sequenceId}`,
+          permanent: false,
+        },
       };
     } else {
       return {

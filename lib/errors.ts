@@ -35,9 +35,9 @@ export const METHOD_NOT_ALLOWED = {
 };
 
 export const INVALID_TEL = {
-  status: 'Invalid telephone number',
+  status: 'Invalid mobile number',
   code: 'INVALID_TEL',
-  message: 'Please provide a valid 10-digit phone number.',
+  message: 'Please provide a valid mobile number including country code.',
 };
 
 export const TOO_MANY_SEQUENCES = {

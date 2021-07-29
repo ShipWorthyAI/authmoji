@@ -1,4 +1,5 @@
 import { EmojiSequenceStatus } from '@prisma/client';
+import { isValidPhoneNumber, parseDigits } from 'libphonenumber-js/mobile';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { AccountWithSubscription, getAccountWithSubscription } from '../../../lib/accounts';
@@ -103,8 +104,8 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Get number param
   const { tel: phoneNumber } = req.query;
-  const tel = typeof phoneNumber === 'string' ? phoneNumber : phoneNumber.join();
-  if (!tel || tel.length !== 10) {
+  const tel = parseDigits(typeof phoneNumber === 'string' ? phoneNumber : phoneNumber.join());
+  if (!tel || !isValidPhoneNumber(`+${tel}`)) {
     console.log('Invalid tel:', tel);
     return res.status(400).json(INVALID_TEL);
   }
@@ -175,8 +176,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   console.log('Created a new sequence', newSequence);
 
   console.log('Sending text message:', tel);
-  // TODO: Handle error
-  await sendMessage(tel, `Your Authmoji sequence:\n${newSequence.answer.replace(/,/g, '')}`);
+
+  const messageRes: any = await sendMessage(tel, `Your Authmoji sequence:\n${newSequence.answer.replace(/,/g, '')}`);
+  if (messageRes && 'errorMessage' in messageRes && messageRes.errorMessage) {
+    console.log('Error sending message', messageRes.errorMessage);
+  }
 
   if (isInternalRequest) {
     // Update the user

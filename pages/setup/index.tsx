@@ -80,7 +80,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🏁" title="Finish Account Setup" subtitle="Provide your company name, email, and domain">
+      <Card emoji="🏁" title="Create Account" subtitle="Provide your company name, email, and domain">
         <div className="mt-8 w-72">
           <input
             type="text"
@@ -91,7 +91,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
               {
                 'focus:ring focus:ring-green-400': accountName,
-                'focus:ring focus:ring-blue-400': !accountName,
+                'focus:ring focus:ring-indigo-400': !accountName,
               },
             )}
             required
@@ -116,7 +116,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
               {
                 'focus:ring focus:ring-green-400': isValidEmail,
-                'focus:ring focus:ring-blue-400': !isValidEmail,
+                'focus:ring focus:ring-indigo-400': !isValidEmail,
               },
             )}
             required
@@ -140,7 +140,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
               {
                 'focus:ring focus:ring-green-400': accountDomain,
-                'focus:ring focus:ring-blue-400': !accountDomain,
+                'focus:ring focus:ring-indigo-400': !accountDomain,
               },
             )}
             required
