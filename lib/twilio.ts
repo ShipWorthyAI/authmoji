@@ -12,7 +12,7 @@ export const sendMessage = (tel: string, body: string) => {
 
   return client.messages.create({
     body,
-    from: process.env.TWILIO_NUMBER,
     to: `+${tel}`,
+    messagingServiceSid: process.env.TWILIO_MESSAGE_SERVICE,
   });
 };
