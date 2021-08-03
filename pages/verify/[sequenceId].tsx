@@ -1,4 +1,4 @@
-import { Account, EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
+import { EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
 import cn from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
