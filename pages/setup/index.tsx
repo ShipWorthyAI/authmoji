@@ -7,7 +7,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { getAccountByOwner } from '../../lib/accounts';
 import { isEmailValid } from '../../lib/email';
-import { verifyTokenCookie } from '../../lib/jwt';
+import { JWT_TOKEN_NAME, verifyTokenCookie } from '../../lib/jwt';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const decodedToken = verifyTokenCookie(context);
@@ -30,7 +30,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const token = context.req.cookies.authmojiToken;
+  const token = context.req.cookies[JWT_TOKEN_NAME];
 
   return {
     props: {

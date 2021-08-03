@@ -13,7 +13,7 @@ import { useSequences } from '../../hooks/useSequences';
 import { useUser } from '../../hooks/useUser';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { getAccountByOwner } from '../../lib/accounts';
-import { verifyTokenCookie } from '../../lib/jwt';
+import { JWT_TOKEN_NAME, verifyTokenCookie } from '../../lib/jwt';
 
 const StatusIconMap: Record<EmojiSequenceStatus, React.FunctionComponent<React.ComponentProps<'svg'>>> = {
   COMPLETED: CheckCircleIcon,
@@ -42,7 +42,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const token = context.req.cookies.authmojiToken;
+  const token = context.req.cookies[JWT_TOKEN_NAME];
 
   return {
     props: {

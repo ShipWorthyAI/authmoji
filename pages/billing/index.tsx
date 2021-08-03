@@ -10,7 +10,7 @@ import { useAccount } from '../../hooks/useAccount';
 import { useInvoices } from '../../hooks/useInvoices';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { getAccountByOwner } from '../../lib/accounts';
-import { verifyTokenCookie } from '../../lib/jwt';
+import { JWT_TOKEN_NAME, verifyTokenCookie } from '../../lib/jwt';
 import { getPrices } from '../../lib/stripe';
 import { getStripe } from '../../lib/stripe-client';
 
@@ -37,7 +37,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const stripePrices = await getPrices();
 
-  const token = context.req.cookies.authmojiToken;
+  const token = context.req.cookies[JWT_TOKEN_NAME];
 
   return {
     props: {

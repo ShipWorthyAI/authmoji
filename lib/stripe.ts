@@ -162,17 +162,22 @@ export const getPrices = async (): Promise<
     limit: string;
   }>
 > => {
-  const prices = await prisma.price.findMany({
-    where: {
-      active: true,
-    },
-  });
+  try {
+    const prices = await prisma.price.findMany({
+      where: {
+        active: true,
+      },
+    });
 
-  return prices.map(price => ({
-    id: price.id,
-    name: price.description,
-    price: `$${price.unitAmount / 100}`,
-    features: price.metadata['features'],
-    limit: price.metadata['limit'],
-  }));
+    return prices.map(price => ({
+      id: price.id,
+      name: price.description,
+      price: `$${price.unitAmount / 100}`,
+      features: price.metadata['features'],
+      limit: price.metadata['limit'],
+    }));
+  } catch (error) {
+    console.error('getPrices', error);
+    return [];
+  }
 };

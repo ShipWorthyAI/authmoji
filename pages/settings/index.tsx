@@ -12,8 +12,7 @@ import { useUpdateUser } from '../../hooks/useUpdateUser';
 import { useUser } from '../../hooks/useUser';
 import { getLayout } from '../../layouts/SidebarLayout';
 import { getAccountByOwner } from '../../lib/accounts';
-import { verifyTokenCookie } from '../../lib/jwt';
-import prisma from '../../lib/prisma';
+import { JWT_TOKEN_NAME, verifyTokenCookie } from '../../lib/jwt';
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const decodedToken = verifyTokenCookie(context);
@@ -36,14 +35,12 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     };
   }
 
-  const token = context.req.cookies.authmojiToken;
-
-  const accountSecret = await prisma.account.findUnique({ where: { id: account.id } });
+  const token = context.req.cookies[JWT_TOKEN_NAME];
 
   return {
     props: {
       token,
-      secret: accountSecret.secret,
+      secret: account.secret,
       accountId: account.id,
     },
   };

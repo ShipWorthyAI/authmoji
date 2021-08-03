@@ -8,22 +8,36 @@ const accountWithSubscription = Prisma.validator<Prisma.AccountArgs>()({
 
 export type AccountWithSubscription = Prisma.AccountGetPayload<typeof accountWithSubscription>;
 
-export const getAccountWithSubscription = (where: Prisma.AccountWhereUniqueInput) => {
-  return prisma.account.findUnique({
-    where,
-    include: {
-      Subscription: true,
-    },
-  });
+export const getAccountWithSubscription = async (where: Prisma.AccountWhereUniqueInput) => {
+  try {
+    const account = await prisma.account.findUnique({
+      where,
+      include: {
+        Subscription: true,
+      },
+    });
+
+    return account;
+  } catch (error) {
+    console.error('getAccountWithSubscription', error);
+    return null;
+  }
 };
 
-export const getAccountByOwner = (ownerId: number) => {
-  if (!ownerId) return;
+export const getAccountByOwner = async (ownerId: number) => {
+  if (!ownerId) return null;
 
-  return prisma.account.findFirst({
-    where: { ownerId },
-    include: {
-      Subscription: true,
-    },
-  });
+  try {
+    const account = await prisma.account.findFirst({
+      where: { ownerId },
+      include: {
+        Subscription: true,
+      },
+    });
+
+    return account;
+  } catch (error) {
+    console.error('getAccountByOwner', error);
+    return null;
+  }
 };

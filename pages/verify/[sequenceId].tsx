@@ -1,4 +1,4 @@
-import { EmojiSequenceStatus } from '@prisma/client';
+import { Account, EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
 import cn from 'clsx';
 import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
@@ -39,9 +39,16 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     }
   }
 
-  const emojiSequence = await prisma.emojiSequence.findUnique({
-    where: { id: sequenceId },
-  });
+  let emojiSequence: EmojiSequence;
+
+  try {
+    emojiSequence = await prisma.emojiSequence.findUnique({
+      where: { id: sequenceId },
+    });
+  } catch (error) {
+    console.error('verify/[sequenceId].tsx > getServerSideProps > emojiSequence', error);
+  }
+
   if (!emojiSequence) {
     return {
       redirect: {
@@ -53,16 +60,27 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   if (emojiSequence.status !== EmojiSequenceStatus.PENDING) {
     if (emojiSequence.accountId) {
-      const account = await prisma.account.findUnique({
-        where: { id: emojiSequence.accountId },
-      });
+      try {
+        const account = await prisma.account.findUnique({
+          where: { id: emojiSequence.accountId },
+        });
 
-      return {
-        redirect: {
-          destination: account.domain + (account.callbackUrl || 'callback'),
-          permanent: false,
-        },
-      };
+        return {
+          redirect: {
+            destination: 'https://' + account.domain + '/' + (account.callbackUrl || 'callback'),
+            permanent: true,
+          },
+        };
+      } catch (error) {
+        console.error('verify/[sequenceId].tsx > getServerSideProps > account', error);
+
+        return {
+          redirect: {
+            destination: '/',
+            permanent: false,
+          },
+        };
+      }
     } else {
       return {
         redirect: {

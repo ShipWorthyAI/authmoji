@@ -19,7 +19,7 @@ export const verifyTokenHeader = (req: NextApiRequest): AuthmojiToken | null => 
 };
 
 export const verifyTokenCookie = (context: GetServerSidePropsContext): AuthmojiToken | null => {
-  const token = context.req.cookies.authmojiToken;
+  const token = context.req.cookies[JWT_TOKEN_NAME];
 
   const decodedToken = verifyToken(token);
   if (!decodedToken) {
