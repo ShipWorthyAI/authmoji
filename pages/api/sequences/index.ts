@@ -44,6 +44,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   let apiKey = getAPIKey(req);
 
   if (!apiKey) {
+    console.log('Checking for same origin request:', JSON.stringify(req.headers, null, 2));
     if (isSameOriginRequest(req)) {
       // Default to root account if same origin request
       apiKey = process.env.AUTHMOJI_SECRET;
