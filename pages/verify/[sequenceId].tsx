@@ -18,7 +18,7 @@ export default function VerifyPage() {
     return <Loading />;
   }
 
-  if (isFetched && !emojiSequence) {
+  if (!emojiSequence || emojiSequence.status === 'COMPLETED') {
     return (
       <PageContainer>
         <div className="flex flex-col justify-center h-48 p-5 mt-8 text-center border bg-red-50 rounded-xl w-72">
@@ -32,7 +32,7 @@ export default function VerifyPage() {
     );
   }
 
-  if (emojiSequence && !emojiSequence.attempts_remaining) {
+  if (emojiSequence && (!emojiSequence.attempts_remaining || emojiSequence.status === 'FAILED')) {
     return (
       <PageContainer>
         <div className="flex flex-col justify-center h-48 p-5 mt-8 text-center border bg-red-50 rounded-xl w-72">

@@ -62,7 +62,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Make sure we're not already maxed out on this sequence
   const attemptsRemaining = getAttemptsRemaining(emojiSequence);
-  if (!attemptsRemaining || emojiSequence.status === EmojiSequenceStatus.FAILED) {
+  if (!attemptsRemaining) {
     console.log('Already at max attempts:', sequence_id);
     return res.status(400).json(MAX_ATTEMPTS);
   }
