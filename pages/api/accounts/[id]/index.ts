@@ -1,7 +1,13 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import * as URI from 'urijs';
 
-import { INTERNAL_ERROR, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, NOT_FOUND, SUCCESS } from '../../../../lib/errors';
+import {
+  INTERNAL_ERROR,
+  METHOD_NOT_ALLOWED,
+  NOT_AUTHORIZED,
+  SEQUENCE_NOT_FOUND,
+  SUCCESS,
+} from '../../../../lib/errors';
 import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../../lib/jwt';
 import prisma from '../../../../lib/prisma';
 
@@ -25,7 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const account = await prisma.account.findFirst({ where: { ownerId: token.userId } });
   if (!account) {
-    res.status(404).json(NOT_FOUND);
+    res.status(404).json(SEQUENCE_NOT_FOUND);
   }
 
   res.status(200).json({
@@ -41,7 +47,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse, token: Authm
 
   const account = await prisma.account.findUnique({ where: { id: id.toString() } });
   if (!account || token.userId !== account.ownerId) {
-    return res.status(404).json(NOT_FOUND);
+    return res.status(404).json(SEQUENCE_NOT_FOUND);
   }
 
   const { name, callbackUrl } = req.body;

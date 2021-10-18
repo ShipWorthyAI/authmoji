@@ -7,7 +7,6 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
       staleTime: 1000 * 60,
     },
   },
@@ -45,7 +44,7 @@ function App({ Component, pageProps }) {
           />
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-          <script async data-api="/_tesla" src="/tesla.js"></script>
+          <script async data-api="/_shipworthy" src="/shipworthy.js"></script>
         </Head>
 
         {getLayout(<Component {...pageProps}></Component>, pageProps)}

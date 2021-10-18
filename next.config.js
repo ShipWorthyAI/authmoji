@@ -2,11 +2,11 @@ module.exports = {
   async rewrites() {
     return [
       {
-        source: '/tesla.js',
+        source: '/shipworthy.js',
         destination: 'https://cdn.splitbee.io/sb.js',
       },
       {
-        source: '/_tesla/:slug',
+        source: '/_shipworthy/:slug',
         destination: 'https://hive.splitbee.io/:slug',
       },
     ];

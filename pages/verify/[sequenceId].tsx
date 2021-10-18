@@ -1,183 +1,60 @@
-import { EmojiSequence, EmojiSequenceStatus } from '@prisma/client';
 import cn from 'clsx';
-import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { getAttemptsRemaining } from '../../lib/emojiSequence';
-import prisma from '../../lib/prisma';
-import { getURL } from '../../lib/url';
+import { useGetSequence, useVerifySequence } from '../../hooks/sequences';
 
-export async function getServerSideProps(context: GetServerSidePropsContext) {
-  const sequenceId =
-    typeof context.query.sequenceId === 'string' ? context.query.sequenceId : context.query.sequenceId[0];
+export default function VerifyPage() {
+  const router = useRouter();
+  const sequenceId = router.query.sequenceId as string;
+  const [selectedEmojis, setSelectedEmojis] = React.useState([]);
+  const { data: emojiSequence, isLoading } = useGetSequence({ sequence_id: sequenceId });
+  const verifySequence = useVerifySequence();
 
-  const maybePhoneNumber = parseInt(sequenceId);
-  if (!isNaN(maybePhoneNumber)) {
-    const response = await fetch(`${getURL()}/api/sequence/${sequenceId}`, {
-      method: 'post',
-      headers: { authorization: process.env.AUTHMOJI_SECRET },
-    });
-
-    if (response.ok) {
-      const props = await response.json();
-      return {
-        redirect: {
-          destination: `/verify/${props.sequenceId}`,
-          permanent: false,
-        },
-      };
-    } else {
-      return {
-        redirect: {
-          destination: '/',
-          permanent: false,
-        },
-      };
-    }
-  }
-
-  let emojiSequence: EmojiSequence;
-
-  try {
-    emojiSequence = await prisma.emojiSequence.findUnique({
-      where: { id: sequenceId },
-    });
-  } catch (error) {
-    console.error('verify/[sequenceId].tsx > getServerSideProps > emojiSequence', error);
+  if (isLoading) {
+    // TODO: Loading UI
+    return (
+      <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
+        Loading...
+      </div>
+    );
   }
 
   if (!emojiSequence) {
-    return {
-      redirect: {
-        destination: '/',
-        permanent: false,
-      },
-    };
+    // TODO: Not Found UI or redirect back to referrer?
+    return (
+      <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
+        Not Found
+      </div>
+    );
   }
 
-  if (emojiSequence.status !== EmojiSequenceStatus.PENDING) {
-    if (emojiSequence.accountId) {
-      try {
-        const account = await prisma.account.findUnique({
-          where: { id: emojiSequence.accountId },
-        });
+  const emojis = emojiSequence.sequence.split(',');
+  const isDisabled = !emojiSequence.attempts_remaining || verifySequence.isLoading;
 
-        return {
-          redirect: {
-            destination: 'https://' + account.domain + '/' + (account.callbackUrl || 'callback'),
-            permanent: true,
-          },
-        };
-      } catch (error) {
-        console.error('verify/[sequenceId].tsx > getServerSideProps > account', error);
+  const onSubmit = () => {
+    if (isDisabled) return;
 
-        return {
-          redirect: {
-            destination: '/',
-            permanent: false,
-          },
-        };
-      }
-    } else {
-      return {
-        redirect: {
-          destination: '/',
-          permanent: false,
+    verifySequence.mutate(
+      { sequence_id: sequenceId, emojis: selectedEmojis.join(',') },
+      {
+        onSuccess: ({ callback_url }) => {
+          if (callback_url) {
+            window.location.href = callback_url;
+          } else {
+            router.replace('/');
+          }
         },
-      };
-    }
-  }
-
-  const attemptsRemaining = getAttemptsRemaining(emojiSequence);
-
-  return {
-    props: {
-      sequenceId: emojiSequence.id,
-      sequence: emojiSequence.sequence,
-      answerLength: emojiSequence.answer_length,
-      attempts: emojiSequence.attempts,
-      attemptsRemaining,
-      tel: emojiSequence.tel,
-    },
-  };
-}
-
-export default function VerifyPage({ sequenceId, sequence, answerLength, attempts, attemptsRemaining, tel }) {
-  const router = useRouter();
-  const [emojis, setEmojis] = React.useState(sequence.split(','));
-  const [selectedEmojis, setSelectedEmojis] = React.useState([]);
-  const [error, setError] = React.useState(
-    attempts ? `${attemptsRemaining} attempt${attemptsRemaining === 1 ? '' : 's'} remaining` : '',
-  );
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isMaxAttempts, setIsMaxAttempts] = React.useState(!attemptsRemaining);
-
-  const onSubmit = async () => {
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch(`/api/verify/${sequenceId}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          sequence: selectedEmojis.join(','),
-        }),
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        setError('');
-
-        if (data.redirect) {
-          window.location.href = data.redirect;
-        } else {
-          router.push('/dashboard');
-        }
-      } else {
-        setSelectedEmojis([]);
-
-        if (data.code === 'MAX_ATTEMPTS') {
-          setError('');
-          setIsMaxAttempts(true);
-        } else {
-          setError(data.message);
-        }
-      }
-    } catch (error) {
-      setSelectedEmojis([]);
-      setError(error.message);
-    }
-    setIsSubmitting(false);
-  };
-
-  const handleResendCode = async () => {
-    // TODO: Handle re-sending codes for account id or redirect back to callback url
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch(`/api/sequence/${tel}`, { method: 'post' });
-      const data = await response.json();
-      if (response.ok) {
-        setError('');
-        setEmojis(data.sequence.split(','));
-        setIsMaxAttempts(false);
-      } else {
-        setError(data.message);
-      }
-    } catch (error) {
-      console.error(error);
-      setError(error.message);
-    }
-
-    setIsSubmitting(false);
+      },
+    );
   };
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
       <Card emoji="🔑" title="Check your mobile phone" subtitle="Tap the emojis in the order they were texted to you.">
-        {isMaxAttempts ? (
+        {!emojiSequence.attempts_remaining ? (
           <div className="p-5 mt-8 text-center border w-72 bg-red-50 rounded-xl">
             <div className="text-5xl">🚫</div>
             <div className="mt-2 text-sm">
@@ -203,7 +80,7 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
                       if (selectedEmojis.indexOf(emoji) === selectedEmojis.length - 1) {
                         setSelectedEmojis(selectedEmojis.filter(e => e !== emoji));
                       }
-                    } else if (selectedEmojis.length < answerLength) {
+                    } else {
                       setSelectedEmojis(selectedEmojis.concat(emoji));
                     }
                   }}
@@ -221,22 +98,22 @@ export default function VerifyPage({ sequenceId, sequence, answerLength, attempt
           </div>
         )}
 
-        {error && <div className="mt-6 text-red-500">{error}</div>}
+        <input
+          className="hidden"
+          id="one-time-code"
+          autoComplete="one-time-code"
+          value={selectedEmojis.join('')}
+          onChange={e => setSelectedEmojis(e.currentTarget.value.split(''))}
+        />
 
-        {isMaxAttempts ? (
-          <Button className="mt-6" disabled={isSubmitting} onClick={handleResendCode}>
-            {isSubmitting ? 'Sending...' : 'Send new code'}
-          </Button>
-        ) : (
-          <Button className="mt-6" disabled={selectedEmojis.length !== answerLength || isSubmitting} onClick={onSubmit}>
-            {isSubmitting ? 'Submitting...' : 'Submit'}
-          </Button>
+        {emojiSequence.attempts_remaining > 0 && verifySequence.error && (
+          <div className="mt-6 text-red-500">{verifySequence.error.message}</div>
         )}
-      </Card>
 
-      <div className="text-gray-400 cursor-pointer" onClick={() => router.push('/')}>
-        Resend
-      </div>
+        <Button className="mt-6" disabled={isDisabled} onClick={onSubmit}>
+          {verifySequence.isLoading ? 'Submitting...' : 'Submit'}
+        </Button>
+      </Card>
     </div>
   );
 }

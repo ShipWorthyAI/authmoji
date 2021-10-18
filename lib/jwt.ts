@@ -1,3 +1,4 @@
+import { Account, EmojiSequence, User } from '@prisma/client';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { GetServerSidePropsContext, NextApiRequest, NextApiResponse, NextPageContext } from 'next';
 
@@ -51,7 +52,7 @@ export const verifyToken = (token?: string): AuthmojiToken | null => {
   }
 };
 
-export const signToken = user => {
+export const signUserToken = (user: User) => {
   return jwt.sign(
     {
       userId: user.id,
@@ -63,6 +64,23 @@ export const signToken = user => {
       issuer: getURL(),
       subject: `${user.id}`,
       expiresIn, // 7 days
+    },
+  );
+};
+
+export const signSequenceToken = (emojiSequence: EmojiSequence, account: Account) => {
+  return jwt.sign(
+    {
+      approved: true,
+      verifyId: emojiSequence.id,
+      tel: emojiSequence.tel,
+    },
+    account.secret,
+    {
+      issuer: getURL(),
+      audience: account.id,
+      expiresIn: 60 * 5, // 5 minutes
+      algorithm: 'HS256',
     },
   );
 };
@@ -86,3 +104,11 @@ export const removeTokenCookie = (res: NextApiResponse | NextPageContext['res'])
     path: '/',
   });
 };
+
+export function getAPIKey(req: NextApiRequest): string | null {
+  if (req.headers.authorization && !req.headers.authorization.startsWith('Bearer')) {
+    return req.headers.authorization;
+  }
+
+  return null;
+}

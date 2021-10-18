@@ -1,6 +1,8 @@
 import Twilio from 'twilio';
 
 export const sendMessage = (tel: string, body: string) => {
+  console.log('Sending text message:', tel);
+
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const client = Twilio(accountSid, authToken);

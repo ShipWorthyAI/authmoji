@@ -1,7 +1,13 @@
-export const NOT_FOUND = {
+export const SEQUENCE_NOT_FOUND = {
   status: 'Not Found',
   code: 'NOT_FOUND',
   message: 'An Authmoji sequence does not exist for this number yet.',
+};
+
+export const ACCOUNT_NOT_FOUND = {
+  status: 'Not Found',
+  code: 'NOT_FOUND',
+  message: 'An Authmoji account does not exist for this api key.',
 };
 
 export const NOT_AUTHORIZED = {
@@ -19,7 +25,7 @@ export const MAX_ATTEMPTS = {
 export const INCORRECT_SEQUENCE = {
   status: 'Incorrect sequence',
   code: 'INCORRECT_SEQUENCE',
-  message: 'Wrong order. Please try again.',
+  message: 'Incorrect sequence. Please try again.',
 };
 
 export const SUCCESS = {
