@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { getAccountWithSubscription } from '../../../../lib/accounts';
-import { INTERNAL_ERROR, NOT_AUTHORIZED, NOT_FOUND } from '../../../../lib/errors';
+import { INTERNAL_ERROR, NOT_AUTHORIZED, SEQUENCE_NOT_FOUND } from '../../../../lib/errors';
 import { removeTokenCookie, verifyTokenHeader } from '../../../../lib/jwt';
 import { stripe } from '../../../../lib/stripe';
 
@@ -17,7 +17,7 @@ const invoices = async (req: NextApiRequest, res: NextApiResponse) => {
 
     const account = await getAccountWithSubscription({ id: id.toString() });
     if (!account || account.ownerId !== decodedToken.userId) {
-      return res.status(404).json(NOT_FOUND);
+      return res.status(404).json(SEQUENCE_NOT_FOUND);
     }
 
     if (!account.Subscription?.id) {

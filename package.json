@@ -13,14 +13,20 @@
     "url": "https://github.com/lottamus/authmoji.com/issues"
   },
   "homepage": "https://github.com/lottamus/authmoji.com#readme",
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
   "scripts": {
     "dev": "next",
     "build": "next build",
     "start": "next start",
     "build:production": "prisma migrate deploy && next build",
+    "up": "docker-compose up",
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
+    "seed": "prisma db seed --preview-feature",
+    "nuke": "prisma migrate reset",
     "lint": "next lint",
     "type-check": "tsc --noEmit"
   },
@@ -33,6 +39,7 @@
     "clsx": "^1.1.1",
     "cookie": "^0.4.1",
     "copy-to-clipboard": "^3.3.1",
+    "cors": "^2.8.5",
     "jsonwebtoken": "^8.5.1",
     "libphonenumber-js": "^1.9.22",
     "micro": "^9.3.4",
@@ -75,6 +82,7 @@
     "prettier": "^2.3.2",
     "prisma": "^2.27.0",
     "tailwindcss": "2.2.6",
+    "ts-node": "^10.3.0",
     "typescript": "~4.3.5"
   }
 }

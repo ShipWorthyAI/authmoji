@@ -56,7 +56,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 export default function Dashboard({ accountId, token, secret }: { accountId: string; token: string; secret: string }) {
   const { user } = useUser();
   const { account } = useAccount();
-  const { emojiSequences } = useSequences(accountId, token);
+  const { emojiSequences, isLoading: isLoadingSequences } = useSequences(accountId, token);
   const [currentFilterDays, setCurrentFilterDays] = React.useState(7);
 
   if (!token || !account) {
@@ -121,7 +121,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
       </AccountHeader>
 
       <div className="px-4 py-6 mx-auto max-w-7xl sm:px-6 md:px-8">
-        {!emojiSequences.length && (
+        {!isLoadingSequences && !emojiSequences.length && (
           <div className="mb-5">
             <DashboardCard
               icon={<ExclamationIcon className="w-6 h-6 mr-1 text-yellow-300" />}
@@ -145,13 +145,17 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                       e.preventDefault();
 
                       copy(
-                        `curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
-  -H 'Authorization: ${secret}'`,
+                        `curl -X POST https://app.authmoji.com/api/sequences \\
+  -H 'Authorization: ${secret}' \\
+  -H 'Content-Type: application/json' \\
+  -d '{ "tel": "${user?.tel}" }'`,
                       );
                     }}
                   >
-                    {`curl -X POST https://app.authmoji.com/api/sequence/${user?.tel} \\
-  -H 'Authorization: **********'`}
+                    {`curl -X POST https://app.authmoji.com/api/sequences \\
+  -H 'Authorization: **********' \\
+  -H 'Content-Type: application/json' \\
+  -d '{ "tel": "${user?.tel}"`}
                   </pre>
                 </div>
 

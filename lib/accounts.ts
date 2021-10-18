@@ -8,6 +8,24 @@ const accountWithSubscription = Prisma.validator<Prisma.AccountArgs>()({
 
 export type AccountWithSubscription = Prisma.AccountGetPayload<typeof accountWithSubscription>;
 
+export const getAccountBySecret = async (secret: string) => {
+  try {
+    const account = await prisma.account.findUnique({
+      where: {
+        secret,
+      },
+      include: {
+        Subscription: true,
+      },
+    });
+
+    return account;
+  } catch (error) {
+    console.error('getAccountBySecret', error);
+    return null;
+  }
+};
+
 export const getAccountWithSubscription = async (where: Prisma.AccountWhereUniqueInput) => {
   try {
     const account = await prisma.account.findUnique({
@@ -41,3 +59,12 @@ export const getAccountByOwner = async (ownerId: number) => {
     return null;
   }
 };
+
+export function isAccountOverFreeLimit(account: AccountWithSubscription) {
+  if (account.stripeCustomerId && account.Subscription?.status !== 'canceled') {
+    return false;
+  }
+
+  // TODO: should we reset this check every month? Should we flag the account then they're over?
+  return account.totalSequences >= Number(process.env.MAX_FREE_SEQUENCES);
+}

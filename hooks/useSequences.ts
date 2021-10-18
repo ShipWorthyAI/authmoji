@@ -11,6 +11,7 @@ export function useSequences(accountId: string, token: string) {
     fetchWithToken,
     {
       enabled: Boolean(!isServer && token && accountId),
+      refetchInterval: 1000 * 30,
     },
   );
 

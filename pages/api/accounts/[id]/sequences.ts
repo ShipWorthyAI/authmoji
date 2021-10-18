@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { NOT_AUTHORIZED, NOT_FOUND } from '../../../../lib/errors';
+import { NOT_AUTHORIZED, SEQUENCE_NOT_FOUND } from '../../../../lib/errors';
 import { removeTokenCookie, verifyTokenHeader } from '../../../../lib/jwt';
 import prisma from '../../../../lib/prisma';
 
@@ -16,7 +16,7 @@ const sequences = async (req: NextApiRequest, res: NextApiResponse) => {
 
     const account = await prisma.account.findUnique({ where: { id: id.toString() } });
     if (!account || account.ownerId !== decodedToken.userId) {
-      return res.status(404).json(NOT_FOUND);
+      return res.status(404).json(SEQUENCE_NOT_FOUND);
     }
 
     const emojiSequences = await prisma.emojiSequence.findMany({ where: { accountId: account.id } });
