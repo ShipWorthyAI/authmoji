@@ -41,7 +41,7 @@ export default function IndexPage() {
 
   React.useEffect(() => {
     setTimeout(() => {
-      inputRef.current.focus();
+      inputRef.current && inputRef.current.focus();
     }, 100);
   }, [selectedCountry]);
 
@@ -86,6 +86,7 @@ export default function IndexPage() {
             ref={inputRef}
             type="tel"
             name="phone-number"
+            autoComplete="tel-national"
             id="phone-number"
             className={cn('block w-full py-4 pl-24 border-gray-300 appearance-none rounded-md focus:outline-none', {
               'border-green-500 focus:border-green-500 focus:ring-green-500': isValid,

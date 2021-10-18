@@ -99,12 +99,15 @@ export default function VerifyPage() {
         )}
 
         <input
-          className="hidden"
+          className="h-0"
           id="one-time-code"
           autoComplete="one-time-code"
           value={selectedEmojis.join('')}
-          onChange={e => setSelectedEmojis(e.currentTarget.value.split(''))}
-          autoFocus
+          onChange={e => {
+            setSelectedEmojis(e.currentTarget.value.replace(/[\u0000-\u00ff]/g, '').split(''));
+          }}
+          autoFocus={true}
+          ref={input => input && input.focus()}
         />
 
         {emojiSequence.attempts_remaining > 0 && verifySequence.error && (

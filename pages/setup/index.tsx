@@ -86,6 +86,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
             type="text"
             id="name"
             name="name"
+            autoComplete="organization"
             placeholder="Company name"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none',
@@ -111,6 +112,7 @@ export default function SetupAccountPage({ token }: { token: string }) {
             type="email"
             id="email"
             name="email"
+            autoComplete="email"
             placeholder="Email"
             className={cn(
               'shadow appearance-none border rounded w-full p-4 text-grey-darker leading-tight focus:outline-none mt-6',
