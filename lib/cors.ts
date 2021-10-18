@@ -12,11 +12,11 @@ export const initCorsMiddleware = (methods: string[]) =>
 
       // Only allow our app URL
       origin: getAppUrl(),
-      allowedHeaders: ['Content-Type', 'Authorization', 'Origin'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
       credentials: true,
-      optionsSuccessStatus: 200,
     }),
   );
 
 export const isSameOriginRequest = (req: NextApiRequest) =>
-  ['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site'])) || getAppUrl() === req.headers.origin;
+  ['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site'])) ||
+  [req.headers.origin, req.headers.host].includes(getAppUrl());
