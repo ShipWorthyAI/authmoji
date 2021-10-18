@@ -5,6 +5,7 @@ import * as React from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { useGetSequence, useVerifySequence } from '../../hooks/sequences';
+import { generateEmojis } from '../../lib/emojis';
 
 export default function VerifyPage() {
   const router = useRouter();
@@ -14,20 +15,20 @@ export default function VerifyPage() {
   const verifySequence = useVerifySequence();
 
   if (isLoading) {
-    // TODO: Loading UI
-    return (
-      <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-        Loading...
-      </div>
-    );
+    return <Loading />;
   }
 
   if (!emojiSequence) {
-    // TODO: Not Found UI or redirect back to referrer?
     return (
-      <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-        Not Found
-      </div>
+      <PageContainer>
+        <div className="flex flex-col justify-center h-48 p-5 mt-8 text-center border bg-red-50 rounded-xl w-72">
+          <div className="text-5xl">⌛</div>
+          <div className="mt-2 text-sm">
+            <div>Authmoji sequence has expired.</div>
+            <div>Request a new sequence.</div>
+          </div>
+        </div>
+      </PageContainer>
     );
   }
 
@@ -52,72 +53,118 @@ export default function VerifyPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🔑" title="Check your mobile phone" subtitle="Tap the emojis in the order they were texted to you.">
-        {!emojiSequence.attempts_remaining ? (
-          <div className="p-5 mt-8 text-center border w-72 bg-red-50 rounded-xl">
-            <div className="text-5xl">🚫</div>
-            <div className="mt-2 text-sm">
-              <div>Too many attempts.</div>
-              <div>Request a new sequence.</div>
-            </div>
+    <PageContainer>
+      {!emojiSequence.attempts_remaining ? (
+        <div className="flex flex-col justify-center h-48 p-5 mt-8 text-center border bg-red-50 rounded-xl w-72">
+          <div className="text-5xl">🚫</div>
+          <div className="mt-2 text-sm">
+            <div>Too many attempts.</div>
+            <div>Request a new sequence.</div>
           </div>
-        ) : (
-          <div className="grid grid-cols-4 gap-4 mt-8 w-72">
-            {emojis.map((emoji, key) => {
-              return (
-                <div
-                  key={key}
-                  className={cn(
-                    'h-16 w-16 flex items-center justify-center rounded-xl text-4xl border cursor-pointer focus:outline-none relative overflow-hidden',
-                    {
-                      'ring ring-indigo-400 border-indigo-500': selectedEmojis.includes(emoji),
-                    },
-                  )}
-                  onClick={() => {
-                    if (selectedEmojis.includes(emoji)) {
-                      // Only unselect if it's the last selected one
-                      if (selectedEmojis.indexOf(emoji) === selectedEmojis.length - 1) {
-                        setSelectedEmojis(selectedEmojis.filter(e => e !== emoji));
-                      }
-                    } else {
-                      setSelectedEmojis(selectedEmojis.concat(emoji));
+        </div>
+      ) : (
+        <div className="grid grid-cols-4 gap-4 mt-8 w-72">
+          {emojis.map((emoji, key) => {
+            return (
+              <div
+                key={key}
+                className={cn(
+                  'h-16 w-16 flex items-center justify-center rounded-xl text-4xl border cursor-pointer focus:outline-none relative overflow-hidden',
+                  {
+                    'ring ring-indigo-400 border-indigo-500': selectedEmojis.includes(emoji),
+                  },
+                )}
+                onClick={() => {
+                  if (selectedEmojis.includes(emoji)) {
+                    // Only unselect if it's the last selected one
+                    if (selectedEmojis.indexOf(emoji) === selectedEmojis.length - 1) {
+                      setSelectedEmojis(selectedEmojis.filter(e => e !== emoji));
                     }
-                  }}
-                >
-                  <div>{emoji}</div>
+                  } else {
+                    setSelectedEmojis(selectedEmojis.concat(emoji));
+                  }
+                }}
+              >
+                <div>{emoji}</div>
 
-                  {selectedEmojis.includes(emoji) && (
-                    <div className="absolute w-6 h-6 pb-1 pr-1 text-sm font-bold text-center text-white bg-indigo-500 rounded -bottom-1 -right-1">
-                      {selectedEmojis.indexOf(emoji) + 1}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+                {selectedEmojis.includes(emoji) && (
+                  <div className="absolute w-6 h-6 pb-1 pr-1 text-sm font-bold text-center text-white bg-indigo-500 rounded -bottom-1 -right-1">
+                    {selectedEmojis.indexOf(emoji) + 1}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-        <input
-          className="h-0"
-          id="one-time-code"
-          autoComplete="one-time-code"
-          value={selectedEmojis.join('')}
-          onChange={e => {
-            setSelectedEmojis(e.currentTarget.value.replace(/[\u0000-\u00ff]/g, '').split(''));
-          }}
-          autoFocus={true}
-          ref={input => input && input.focus()}
-        />
+      <input
+        className="h-0"
+        id="one-time-code"
+        autoComplete="one-time-code"
+        value={selectedEmojis.join('')}
+        onChange={e => {
+          setSelectedEmojis(e.currentTarget.value.replace(/[\u0000-\u00ff]/g, '').split(''));
+        }}
+        autoFocus={true}
+        ref={input => input && input.focus()}
+      />
 
-        {emojiSequence.attempts_remaining > 0 && verifySequence.error && (
-          <div className="mt-6 text-red-500">{verifySequence.error.message}</div>
-        )}
+      {emojiSequence.attempts_remaining > 0 && verifySequence.error && (
+        <div className="mt-6 text-red-500">{verifySequence.error.message}</div>
+      )}
 
-        <Button className="mt-6" disabled={isDisabled} onClick={onSubmit}>
-          {verifySequence.isLoading ? 'Submitting...' : 'Submit'}
-        </Button>
-      </Card>
-    </div>
+      <Button className="mt-6" disabled={isDisabled} onClick={onSubmit}>
+        {verifySequence.isLoading ? 'Submitting...' : 'Submit'}
+      </Button>
+    </PageContainer>
   );
 }
+
+const PageContainer: React.FC<{ loading?: boolean }> = ({ children, loading }) => (
+  <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
+    <Card
+      emoji="🔑"
+      title="Check your mobile phone"
+      subtitle="Tap the emojis in the order they were texted to you."
+      loading={loading}
+    >
+      {children}
+    </Card>
+  </div>
+);
+
+const Loading = () => {
+  const [emojis, setEmojis] = React.useState(generateEmojis());
+
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setEmojis(generateEmojis());
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <PageContainer loading>
+      <div className="grid grid-cols-4 gap-4 mt-8 w-72">
+        {emojis.map((emoji, key) => {
+          return (
+            <div
+              key={key}
+              className={cn(
+                'h-16 w-16 flex items-center justify-center rounded-xl text-4xl border cursor-not-allowed focus:outline-none relative overflow-hidden',
+              )}
+            >
+              <div className="animate-pulse opacity-80">{emoji}</div>
+            </div>
+          );
+        })}
+
+        <Button className="mt-6" disabled onClick={() => undefined}>
+          Submit
+        </Button>
+      </div>
+    </PageContainer>
+  );
+};
