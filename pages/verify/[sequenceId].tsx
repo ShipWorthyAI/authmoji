@@ -104,6 +104,7 @@ export default function VerifyPage() {
           autoComplete="one-time-code"
           value={selectedEmojis.join('')}
           onChange={e => setSelectedEmojis(e.currentTarget.value.split(''))}
+          autoFocus
         />
 
         {emojiSequence.attempts_remaining > 0 && verifySequence.error && (
