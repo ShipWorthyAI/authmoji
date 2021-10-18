@@ -24,7 +24,7 @@ declare namespace ServiceSequences {
     attempts: number;
     attempts_remaining: number;
     tel: string;
-    status: string;
+    status: 'PENDING' | 'COMPLETED' | 'FAILED';
   };
 
   type Error = {

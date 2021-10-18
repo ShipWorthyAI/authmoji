@@ -22,7 +22,11 @@ function expiresInMs() {
 }
 
 export function getAttemptsRemaining(emojiSequence: EmojiSequence) {
-  return Number(process.env.MAX_ATTEMPTS || 2) - emojiSequence.attempts;
+  if (emojiSequence.status === EmojiSequenceStatus.PENDING) {
+    return Number(process.env.MAX_ATTEMPTS || 2) - emojiSequence.attempts;
+  }
+
+  return 0;
 }
 
 export function getPendingEmojiSequenceForTel(tel: string, accountId: string) {
