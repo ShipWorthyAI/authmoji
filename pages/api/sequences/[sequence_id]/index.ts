@@ -26,6 +26,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   if (apiKey || !isSameOriginRequest(req)) {
     // Validate API key for external requests
     if (!apiKey) {
+      console.log('Invalid API key', req.headers);
       res.status(401).json(INVALID_API_KEY);
       res.end();
       return;
@@ -33,7 +34,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
     const account = await getAccountBySecret(apiKey);
     if (!account) {
-      res.status(401).json(ACCOUNT_NOT_FOUND);
+      res.status(404).json(ACCOUNT_NOT_FOUND);
       res.end();
       return;
     }
