@@ -17,6 +17,15 @@ export const initCorsMiddleware = (methods: string[]) =>
     }),
   );
 
-export const isSameOriginRequest = (req: NextApiRequest) =>
-  ['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site'])) ||
-  [req.headers.origin, req.headers.host].includes(getAppUrl());
+export const isSameOriginRequest = (req: NextApiRequest) => {
+  if (['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site']))) return true;
+
+  const appUrl = getAppUrl();
+  if (req.headers.origin === appUrl) return true;
+
+  const referer = req.headers.referer;
+  if (!referer) return false;
+
+  const refererUrl = new URL(referer);
+  return refererUrl.origin === appUrl;
+};
