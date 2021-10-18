@@ -12,7 +12,7 @@ export const initCorsMiddleware = (methods: string[]) =>
 
       // Only enable cors for unauthenticated requests
       origin: getURL(),
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Origin'],
       credentials: true,
       optionsSuccessStatus: 200,
     }),
