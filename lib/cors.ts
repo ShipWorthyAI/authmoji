@@ -2,7 +2,7 @@ import Cors from 'cors';
 import { NextApiRequest } from 'next';
 
 import initMiddleware from './middleware';
-import { getURL } from './url';
+import { getAppUrl } from './url';
 
 export const initCorsMiddleware = (methods: string[]) =>
   initMiddleware(
@@ -10,8 +10,8 @@ export const initCorsMiddleware = (methods: string[]) =>
       // Only allow requests with these methods
       methods,
 
-      // Only enable cors for unauthenticated requests
-      origin: getURL(),
+      // Only allow our app URL
+      origin: getAppUrl(),
       allowedHeaders: ['Content-Type', 'Authorization', 'Origin'],
       credentials: true,
       optionsSuccessStatus: 200,
@@ -19,4 +19,4 @@ export const initCorsMiddleware = (methods: string[]) =>
   );
 
 export const isSameOriginRequest = (req: NextApiRequest) =>
-  ['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site']));
+  ['same-origin', 'same-site'].includes(String(req.headers['sec-fetch-site'])) || getAppUrl() === req.headers.origin;
