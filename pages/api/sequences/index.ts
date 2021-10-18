@@ -136,7 +136,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const newSequence = await createEmojiSequence(tel, account?.id);
 
   const answer = newSequence.answer.replace(/,/g, '');
-  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji sequence.\n\n@authmoji.com #${answer}`);
+  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji sequence.`);
   if (messageRes && 'errorMessage' in messageRes && messageRes.errorMessage) {
     console.log('Error sending message', messageRes);
     throw new Error(messageRes.errorMessage);
