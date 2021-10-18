@@ -1,4 +1,4 @@
-export const getURL = () => {
+export const getAppUrl = () => {
   const url =
     process?.env?.HOST && process.env.HOST !== ''
       ? process.env.HOST

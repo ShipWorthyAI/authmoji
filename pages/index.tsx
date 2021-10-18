@@ -102,6 +102,8 @@ export default function IndexPage() {
           />
         </div>
 
+        {createSequence.error && <div className="mt-6 text-red-500">{createSequence.error.message}</div>}
+
         <Button className="mt-6" disabled={isDisabled} onClick={onSubmit}>
           {createSequence.isLoading ? 'Sending...' : 'Submit'}
         </Button>

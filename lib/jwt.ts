@@ -3,7 +3,7 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 import { GetServerSidePropsContext, NextApiRequest, NextApiResponse, NextPageContext } from 'next';
 
 import { setCookie } from './cookie';
-import { getURL } from './url';
+import { getAppUrl } from './url';
 
 export const JWT_TOKEN_NAME = process.env.JWT_TOKEN_NAME || 'authmojiToken';
 
@@ -37,7 +37,7 @@ export const verifyToken = (token?: string): AuthmojiToken | null => {
 
   try {
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET, {
-      issuer: getURL(),
+      issuer: getAppUrl(),
     });
     if (typeof decodedToken === 'string') {
       // Malformed token
@@ -61,7 +61,7 @@ export const signUserToken = (user: User) => {
     },
     process.env.JWT_SECRET,
     {
-      issuer: getURL(),
+      issuer: getAppUrl(),
       subject: `${user.id}`,
       expiresIn, // 7 days
     },
@@ -77,7 +77,7 @@ export const signSequenceToken = (emojiSequence: EmojiSequence, account: Account
     },
     account.secret,
     {
-      issuer: getURL(),
+      issuer: getAppUrl(),
       audience: account.id,
       expiresIn: 60 * 5, // 5 minutes
       algorithm: 'HS256',

@@ -15,7 +15,7 @@ import {
 import { expiresIn, getAPIKey, signSequenceToken, signUserToken } from '../../../../lib/jwt';
 import prisma from '../../../../lib/prisma';
 import { getAttemptsRemaining, getEmojiSequenceById } from '../../../../lib/sequences';
-import { getURL } from '../../../../lib/url';
+import { getAppUrl } from '../../../../lib/url';
 
 // Initialize the cors middleware
 const cors = initCorsMiddleware(['PUT', 'OPTIONS']);
@@ -147,7 +147,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       callback_url.searchParams.set('code', signSequenceToken(emojiSequence, account));
       callback_url = callback_url.href;
     } else if (user) {
-      callback_url = new URL(getURL());
+      callback_url = new URL(getAppUrl());
       callback_url.pathname = '/dashboard';
 
       const token = signUserToken(user);
