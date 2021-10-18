@@ -26,7 +26,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   if (apiKey || !isSameOriginRequest(req)) {
     // Validate API key for external requests
     if (!apiKey) {
-      console.log('Invalid API key', req.headers);
+      console.log('Invalid API key', JSON.stringify(req.headers, null, 2));
       res.status(401).json(INVALID_API_KEY);
       res.end();
       return;
