@@ -1,7 +1,6 @@
 import cn from 'clsx';
 import examples from 'libphonenumber-js/examples.mobile.json';
 import { CountryCode, getExampleNumber, isSupportedCountry, isValidPhoneNumber } from 'libphonenumber-js/mobile';
-import { GetServerSidePropsContext } from 'next';
 import { useRouter } from 'next/router';
 import * as React from 'react';
 
@@ -10,24 +9,6 @@ import { Card } from '../components/Card';
 import { CountrySelect } from '../components/CountrySelect';
 import { useCreateSequence } from '../hooks/sequences';
 import { countries } from '../lib/countries';
-import { verifyTokenCookie } from '../lib/jwt';
-
-export async function getServerSideProps(context: GetServerSidePropsContext) {
-  // If we're already logged in, just go to the dashboard
-  const decodedToken = verifyTokenCookie(context);
-  if (decodedToken) {
-    return {
-      redirect: {
-        destination: '/dashboard',
-        permanent: false,
-      },
-    };
-  }
-
-  return {
-    props: {},
-  };
-}
 
 export default function IndexPage() {
   const router = useRouter();
@@ -51,7 +32,7 @@ export default function IndexPage() {
     return isValidPhoneNumber(`+${selectedCallingCode}${sanitizedNumber}`, selectedCountryCode);
   }, [sanitizedNumber, selectedCountryCode, selectedCallingCode]);
 
-  const isDisabled = !isValid || createSequence.isLoading;
+  const isDisabled = !isValid || createSequence.isLoading || createSequence.isSuccess;
 
   const placeholder = React.useMemo(() => {
     return isSupportedCountry(selectedCountryCode)
@@ -74,11 +55,7 @@ export default function IndexPage() {
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card
-        emoji="🔑"
-        title="Sign in with your mobile number"
-        subtitle="You'll receive a unqiue Authmoji sequence to sign in"
-      >
+      <Card emoji="🔑" title="Sign in with your mobile number" subtitle="You'll receive a unqiue Authmoji sequence">
         <div className="relative mt-8 rounded-md shadow-sm w-72">
           <CountrySelect value={selectedCountry} onChange={setSeletedCountry} />
 

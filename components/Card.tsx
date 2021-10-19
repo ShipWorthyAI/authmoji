@@ -1,3 +1,4 @@
+import classNames from 'clsx';
 import * as React from 'react';
 
 export const Card = React.memo<{
@@ -5,13 +6,14 @@ export const Card = React.memo<{
   title: string;
   subtitle?: string;
   loading?: boolean;
+  emojiClassname?: string;
   children: React.ReactNode;
-}>(({ emoji, title, subtitle, loading, children }) => {
+}>(({ emoji, emojiClassname, title, subtitle, loading, children }) => {
   return (
     <div className="flex flex-col items-center w-screen p-16 bg-white shadow-md rounded-xl sm:max-w-md sm:min-w-min">
       <div className="relative">
         <div
-          className="flex items-center justify-center w-24 h-24 text-5xl rounded-full"
+          className={classNames('flex items-center justify-center w-24 h-24 text-5xl rounded-full', emojiClassname)}
           style={{ background: '#EFF4F8' }}
         >
           {emoji}

@@ -10,9 +10,7 @@ import { emojis as allEmojis, generateEmojis } from '../../lib/emojis';
 export default function VerifyPage() {
   const router = useRouter();
   const sequenceId = router.query.sequenceId as string;
-  const [selectedEmojis, setSelectedEmojis] = React.useState([]);
   const { data: emojiSequence, isLoading, isFetched } = useGetSequence({ sequence_id: sequenceId });
-  const verifySequence = useVerifySequence();
 
   if (isLoading || !isFetched) {
     return <Loading />;
@@ -46,14 +44,41 @@ export default function VerifyPage() {
     );
   }
 
+  return <Verify emojiSequence={emojiSequence} />;
+}
+
+const PageContainer: React.FC<{ loading?: boolean; onClick?: any }> = ({ children, loading, onClick }) => {
+  return (
+    <div
+      className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none"
+      onClick={onClick}
+    >
+      <Card
+        emoji="🔑"
+        title="Check your mobile phone"
+        subtitle="Tap the emojis in the order they were texted to you."
+        loading={loading}
+      >
+        {children}
+      </Card>
+    </div>
+  );
+};
+
+const Verify = ({ emojiSequence }: { emojiSequence: ServiceSequences.EmojiSequence }) => {
+  const router = useRouter();
+  const [selectedEmojis, setSelectedEmojis] = React.useState([]);
+  const verifySequence = useVerifySequence();
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+
   const emojis = emojiSequence?.sequence.split(',') || [];
-  const isDisabled = !emojiSequence?.attempts_remaining || verifySequence.isLoading;
+  const isDisabled = !emojiSequence?.attempts_remaining || verifySequence.isLoading || !selectedEmojis.length;
 
   const onSubmit = () => {
     if (isDisabled) return;
 
     verifySequence.mutate(
-      { sequence_id: sequenceId, emojis: selectedEmojis.join(',') },
+      { sequence_id: emojiSequence.sequence_id, emojis: selectedEmojis.join(',') },
       {
         onSuccess: ({ callback_url }) => {
           if (callback_url) {
@@ -67,7 +92,7 @@ export default function VerifyPage() {
   };
 
   return (
-    <PageContainer>
+    <PageContainer onClick={() => inputRef.current?.focus()}>
       <div className="grid grid-cols-4 gap-4 mt-8 w-72">
         {emojis.map((emoji, key) => {
           return (
@@ -79,15 +104,28 @@ export default function VerifyPage() {
                   'ring ring-indigo-400 border-indigo-500': selectedEmojis.includes(emoji),
                 },
               )}
-              onClick={() => {
+              onClick={e => {
                 if (selectedEmojis.includes(emoji)) {
                   // Only unselect if it's the last selected one
                   if (selectedEmojis.indexOf(emoji) === selectedEmojis.length - 1) {
                     setSelectedEmojis(selectedEmojis.filter(e => e !== emoji));
                   }
                 } else {
-                  setSelectedEmojis(selectedEmojis.concat(emoji));
+                  setSelectedEmojis([...selectedEmojis, emoji]);
                 }
+
+                if (inputRef.current) {
+                  inputRef.current.focus();
+                }
+
+                const elem = e.currentTarget;
+
+                // On mobile, always make sure the buttons are in view
+                setTimeout(() => {
+                  if (elem && 'scrollIntoView' in elem) {
+                    elem.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'smooth' });
+                  }
+                }, 600);
               }}
             >
               <div>{emoji}</div>
@@ -103,50 +141,30 @@ export default function VerifyPage() {
       </div>
 
       <input
-        className="h-0"
         type="text"
         autoComplete="one-time-code"
         autoFocus
-        value={selectedEmojis.join('')}
+        defaultValue={''}
         style={{
           clip: 'rect(1px, 1px, 1px, 1px)',
           clipPath: 'inset(50%)',
           height: '1px',
-          width: ' 1px',
-          margin: '-1px',
+          width: '1px',
           overflow: 'hidden',
           padding: 0,
-          position: 'absolute',
         }}
-        onChange={() => {}}
-        ref={input => {
-          input?.focus();
-          const ac = new AbortController();
+        onChange={e => {
+          if (e.currentTarget.value === '' || e.currentTarget.value === selectedEmojis.join('')) return;
 
-          navigator.credentials
-            .get({
-              // @ts-expect-error
-              otp: { transport: ['sms'] },
-              signal: ac.signal,
-            })
-            .then(otp => {
-              // @ts-expect-error
-              console.log('otp.code', otp.code);
-              // @ts-expect-error
-              const splitUnicode = otp.code.split('');
-              const otpEmojis = [];
-              for (let i = 0; i < splitUnicode.length; i += 2) {
-                otpEmojis.push(splitUnicode[i] + splitUnicode[i + 1]);
-              }
-              // @ts-expect-error
-              console.log('otp.code', otp.code);
+          // Only select emojis that are in the sequence
+          const inputVal = [...e.currentTarget.value];
+          const last = [inputVal[inputVal.length - 1]].filter(emoji => emojis.includes(emoji));
 
-              setSelectedEmojis(otpEmojis);
-            })
-            .catch(err => {
-              console.log(err);
-            });
+          // Ensure emoji is only selected once
+          const uniqueEmojis = [...new Set([...selectedEmojis, ...last])];
+          setSelectedEmojis(uniqueEmojis);
         }}
+        ref={inputRef}
       />
 
       {emojiSequence?.attempts_remaining > 0 && verifySequence.error && (
@@ -158,20 +176,7 @@ export default function VerifyPage() {
       </Button>
     </PageContainer>
   );
-}
-
-const PageContainer: React.FC<{ loading?: boolean }> = ({ children, loading }) => (
-  <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-    <Card
-      emoji="🔑"
-      title="Check your mobile phone"
-      subtitle="Tap the emojis in the order they were texted to you."
-      loading={loading}
-    >
-      {children}
-    </Card>
-  </div>
-);
+};
 
 const Loading = () => {
   const [emojis, setEmojis] = React.useState<string[]>(allEmojis.slice(0, 8));

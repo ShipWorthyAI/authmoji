@@ -11,14 +11,16 @@ export default function LogoutPage() {
 
   React.useEffect(() => {
     if (data && data.code === 'SUCCESS') {
-      router.replace('/');
+      setTimeout(() => {
+        router.replace('/');
+      }, 2000);
     }
   }, [data, router]);
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="👋" title="Logging out" subtitle="">
-        <div className="mt-8 w-72">Have a nice day!</div>
+      <Card emoji="👋" title="Logging Out" subtitle="" emojiClassname="animate-bounce">
+        <div className="mt-8 text-center w-72">See you again soon!</div>
       </Card>
     </div>
   );

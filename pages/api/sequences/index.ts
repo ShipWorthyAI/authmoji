@@ -14,12 +14,7 @@ import {
 } from '../../../lib/errors';
 import { getAPIKey } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
-import {
-  createEmojiSequence,
-  getAttemptsRemaining,
-  getPendingEmojiSequenceForTel,
-  isSequenceValid,
-} from '../../../lib/sequences';
+import { createEmojiSequence, getAttemptsRemaining, getPendingEmojiSequenceForTel } from '../../../lib/sequences';
 import { updateStripeUsage } from '../../../lib/stripe';
 import { sendMessage } from '../../../lib/twilio';
 import { getAppUrl } from '../../../lib/url';
@@ -109,19 +104,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   console.log('Sequence started for account', account);
 
   const existingSequence = await getPendingEmojiSequenceForTel(tel, account.id);
-  if (isSequenceValid(existingSequence)) {
-    console.log('Found existing sequence', existingSequence);
-    // We already have a sequence, so let's use it instead of creating a new one
-    const responseSequence: ServiceSequences.CreateSequenceResponse = {
-      sequence_id: existingSequence.id,
-      sequence: existingSequence.sequence,
-      attempts: existingSequence.attempts,
-      attempts_remaining: getAttemptsRemaining(existingSequence),
-      tel: existingSequence.tel,
-      status: existingSequence.status,
-    };
-    return res.status(200).json(responseSequence);
-  } else if (existingSequence) {
+  if (existingSequence) {
     // TODO: Maybe promise all with the create call? Or could not await here?
     // Set the existing sequence to failed
     await prisma.emojiSequence.update({
@@ -139,7 +122,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const appUrl = new URL(getAppUrl());
   const appName = `@${appUrl.hostname}`;
   const answer = newSequence.answer.replace(/,/g, '');
-  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji sequence.\n\n${appName} #${answer}`);
+  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji.\n\n${appName} #${answer}`);
   if (messageRes && 'errorMessage' in messageRes && messageRes.errorMessage) {
     console.log('Error sending message', messageRes);
     throw new Error(messageRes.errorMessage);
@@ -163,7 +146,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     updatedAccount.totalSequences % Number(process.env.USAGE_THREASHOLD) === 0
   ) {
     console.log('Account', updatedAccount.id, 'has', updatedAccount.totalSequences, 'sequences');
-    if (account.stripeCustomerId && account.Subscription.id) {
+    if (!isInternalRequest && account.stripeCustomerId && account.Subscription.id) {
       // TODO: Pull this into a worker queue
       await updateStripeUsage(account.Subscription.id);
     }
