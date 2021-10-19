@@ -72,7 +72,11 @@ const Verify = ({ emojiSequence }: { emojiSequence: ServiceSequences.EmojiSequen
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const emojis = emojiSequence?.sequence.split(',') || [];
-  const isDisabled = !emojiSequence?.attempts_remaining || verifySequence.isLoading || !selectedEmojis.length;
+  const isDisabled =
+    !emojiSequence?.attempts_remaining ||
+    verifySequence.isLoading ||
+    verifySequence.isSuccess ||
+    !selectedEmojis.length;
 
   const onSubmit = () => {
     if (isDisabled) return;

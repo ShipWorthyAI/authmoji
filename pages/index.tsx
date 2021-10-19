@@ -55,7 +55,7 @@ export default function IndexPage() {
 
   return (
     <div className="flex flex-col items-center justify-center w-screen h-screen space-y-12 font-sans antialiased select-none">
-      <Card emoji="🔑" title="Sign in with your mobile number" subtitle="You'll receive a unqiue Authmoji sequence">
+      <Card emoji="🔑" title="Sign in with your mobile number" subtitle="You'll receive a unique Authmoji sequence">
         <div className="relative mt-8 rounded-md shadow-sm w-72">
           <CountrySelect value={selectedCountry} onChange={setSeletedCountry} />
 
