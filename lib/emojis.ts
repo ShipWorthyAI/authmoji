@@ -1,7 +1,7 @@
 import { shuffle } from './shuffle';
 
 // TODO: turn this into an object keyed by emoji
-const emojis = [
+export const emojis = [
   '😍',
   '🤩',
   '🍣',

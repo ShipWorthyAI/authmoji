@@ -22,6 +22,7 @@ import {
 } from '../../../lib/sequences';
 import { updateStripeUsage } from '../../../lib/stripe';
 import { sendMessage } from '../../../lib/twilio';
+import { getAppUrl } from '../../../lib/url';
 
 // Initialize the cors middleware
 const cors = initCorsMiddleware(['POST', 'OPTIONS']);
@@ -135,8 +136,10 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const newSequence = await createEmojiSequence(tel, account?.id);
 
+  const appUrl = new URL(getAppUrl());
+  const appName = `@${appUrl.hostname}`;
   const answer = newSequence.answer.replace(/,/g, '');
-  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji sequence.`);
+  const messageRes: any = await sendMessage(tel, `${answer} is your Authmoji sequence.\n\n${appName} #${answer}`);
   if (messageRes && 'errorMessage' in messageRes && messageRes.errorMessage) {
     console.log('Error sending message', messageRes);
     throw new Error(messageRes.errorMessage);
