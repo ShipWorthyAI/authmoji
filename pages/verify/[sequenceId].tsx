@@ -118,7 +118,7 @@ export default function VerifyPage() {
           padding: 0,
           position: 'absolute',
         }}
-        onChange={e => {}}
+        onChange={() => {}}
         ref={input => {
           input?.focus();
           const ac = new AbortController();
