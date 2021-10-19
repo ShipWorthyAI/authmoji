@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { useGetSequence, useVerifySequence } from '../../hooks/sequences';
-import { generateEmojis } from '../../lib/emojis';
+import { emojis as allEmojis, generateEmojis } from '../../lib/emojis';
 
 export default function VerifyPage() {
   const router = useRouter();
@@ -102,6 +102,53 @@ export default function VerifyPage() {
         })}
       </div>
 
+      <input
+        className="h-0"
+        type="text"
+        autoComplete="one-time-code"
+        autoFocus
+        value={selectedEmojis.join('')}
+        style={{
+          clip: 'rect(1px, 1px, 1px, 1px)',
+          clipPath: 'inset(50%)',
+          height: '1px',
+          width: ' 1px',
+          margin: '-1px',
+          overflow: 'hidden',
+          padding: 0,
+          position: 'absolute',
+        }}
+        onChange={e => {}}
+        ref={input => {
+          input?.focus();
+          const ac = new AbortController();
+
+          navigator.credentials
+            .get({
+              // @ts-expect-error
+              otp: { transport: ['sms'] },
+              signal: ac.signal,
+            })
+            .then(otp => {
+              // @ts-expect-error
+              console.log('otp.code', otp.code);
+              // @ts-expect-error
+              const splitUnicode = otp.code.split('');
+              const otpEmojis = [];
+              for (let i = 0; i < splitUnicode.length; i += 2) {
+                otpEmojis.push(splitUnicode[i] + splitUnicode[i + 1]);
+              }
+              // @ts-expect-error
+              console.log('otp.code', otp.code);
+
+              setSelectedEmojis(otpEmojis);
+            })
+            .catch(err => {
+              console.log(err);
+            });
+        }}
+      />
+
       {emojiSequence?.attempts_remaining > 0 && verifySequence.error && (
         <div className="mt-6 text-red-500">{verifySequence.error.message}</div>
       )}
@@ -127,7 +174,7 @@ const PageContainer: React.FC<{ loading?: boolean }> = ({ children, loading }) =
 );
 
 const Loading = () => {
-  const [emojis, setEmojis] = React.useState(generateEmojis());
+  const [emojis, setEmojis] = React.useState<string[]>(allEmojis.slice(0, 8));
 
   React.useEffect(() => {
     const interval = setInterval(() => {
