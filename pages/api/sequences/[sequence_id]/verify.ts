@@ -140,7 +140,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (isCorrect) {
     let callback_url;
-    if (account) {
+    if (emojiSequence.Account?.secret !== process.env.AUTHMOJI_SECRET) {
       const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
       callback_url = new URL(protocol + account.domain);
       callback_url.pathname = account.callbackUrl ?? '/callback';
