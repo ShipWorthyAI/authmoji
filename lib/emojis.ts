@@ -35,7 +35,7 @@ export const emojis = [
   '👵',
   '🙇‍♂️',
   '🤷‍♂️',
-  '👮‍♂️',
+  // '👮‍♂️',
   '🎅',
   '🧞‍♂️',
   '💃',
@@ -195,7 +195,7 @@ export const emojis = [
   '😃',
   '🐻',
   '💡',
-  '😵‍💫',
+  // '😵‍💫',
 ];
 
 export function generateEmojis(count: number = 8) {
