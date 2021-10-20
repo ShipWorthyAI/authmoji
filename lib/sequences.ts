@@ -48,6 +48,9 @@ export function getEmojiSequenceById(id: string) {
     where: {
       id,
     },
+    include: {
+      Account: true,
+    },
   });
 }
 
