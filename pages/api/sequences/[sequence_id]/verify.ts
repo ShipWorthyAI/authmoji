@@ -142,9 +142,9 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     let callback_url;
     if (emojiSequence.Account?.secret !== process.env.AUTHMOJI_SECRET) {
       const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
-      callback_url = new URL(protocol + account.domain);
-      callback_url.pathname = account.callbackUrl ?? '/callback';
-      callback_url.searchParams.set('code', signSequenceToken(emojiSequence, account));
+      callback_url = new URL(protocol + emojiSequence.Account.domain);
+      callback_url.pathname = emojiSequence.Account.callbackUrl ?? '/callback';
+      callback_url.searchParams.set('code', signSequenceToken(emojiSequence, emojiSequence.Account));
       callback_url = callback_url.href;
     } else if (user) {
       callback_url = new URL(getAppUrl());
