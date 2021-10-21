@@ -155,7 +155,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                     {`curl -X POST https://app.authmoji.com/api/sequences \\
   -H 'Authorization: **********' \\
   -H 'Content-Type: application/json' \\
-  -d '{ "tel": "${user?.tel}"`}
+  -d '{ "tel": "${user?.tel}" }`}
                   </pre>
                 </div>
 
