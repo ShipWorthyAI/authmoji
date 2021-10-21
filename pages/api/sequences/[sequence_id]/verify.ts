@@ -1,4 +1,4 @@
-import { Account, EmojiSequenceStatus, User } from '@prisma/client';
+import { Account, EmojiSequence, EmojiSequenceStatus, User } from '@prisma/client';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { getAccountBySecret } from '../../../../lib/accounts';
@@ -74,7 +74,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const isLastAttempt = attemptsRemaining === 1;
   const isFailed = !isCorrect && isLastAttempt;
 
-  await prisma.emojiSequence.update({
+  const updatedSequence = await prisma.emojiSequence.update({
     where: {
       id: String(sequence_id),
     },
@@ -141,11 +141,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   if (isCorrect) {
     let callback_url;
     if (emojiSequence.Account?.secret !== process.env.AUTHMOJI_SECRET) {
-      const protocol = process.env.NODE_ENV === 'development' ? 'http://' : 'https://';
-      callback_url = new URL(protocol + emojiSequence.Account.domain);
-      callback_url.pathname = emojiSequence.Account.callbackUrl ?? '/callback';
-      callback_url.searchParams.set('code', signSequenceToken(emojiSequence, emojiSequence.Account));
-      callback_url = callback_url.href;
+      callback_url = buildCallbackUrl(updatedSequence, emojiSequence.Account);
     } else if (user) {
       callback_url = new URL(getAppUrl());
       callback_url.pathname = '/dashboard';
@@ -161,11 +157,17 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       callback_url,
     });
   } else if (isFailed) {
-    res.status(400).json(MAX_ATTEMPTS);
+    if (emojiSequence.Account?.secret !== process.env.AUTHMOJI_SECRET) {
+      return res.status(200).json({
+        callback_url: buildCallbackUrl(updatedSequence, emojiSequence.Account),
+      });
+    } else {
+      return res.status(400).json(MAX_ATTEMPTS);
+    }
   } else {
     const newAttemptsRemaining = attemptsRemaining - 1;
     res.status(400).json({
@@ -174,3 +176,13 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 };
+
+function buildCallbackUrl(emojiSequence: EmojiSequence, account: Account) {
+  const protocol = process.env.NODE_ENV === 'development' ? 'http://' : 'https://';
+
+  const callback_url = new URL(protocol + account.domain);
+  callback_url.pathname = account.callbackUrl ?? '/callback';
+  callback_url.searchParams.set('code', signSequenceToken(emojiSequence, account));
+
+  return callback_url.href;
+}
