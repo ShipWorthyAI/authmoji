@@ -71,8 +71,8 @@ export const signUserToken = (user: User) => {
 export const signSequenceToken = (emojiSequence: EmojiSequence, account: Account) => {
   return jwt.sign(
     {
-      approved: true,
-      verifyId: emojiSequence.id,
+      status: emojiSequence.status,
+      sequence_id: emojiSequence.id,
       tel: emojiSequence.tel,
     },
     account.secret,
