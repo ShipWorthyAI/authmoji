@@ -32,7 +32,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 }
 
 const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
-  const accounts = await prisma.account.findMany({ where: { ownerId: token.userId } });
+  const accounts = await prisma.account.findMany({
+    where: { ownerId: token.userId },
+    orderBy: {
+      name: 'asc',
+    },
+  });
   if (!accounts) {
     res.status(404).json(SEQUENCE_NOT_FOUND);
   }
