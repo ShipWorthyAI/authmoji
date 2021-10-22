@@ -1,3 +1,4 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { NOT_AUTHORIZED, SEQUENCE_NOT_FOUND } from '../../../../lib/errors';
@@ -36,4 +37,4 @@ const sequences = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default sequences;
+export default withSentry(sequences);

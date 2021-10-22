@@ -1,10 +1,11 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { INTERNAL_ERROR, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, SEQUENCE_NOT_FOUND, SUCCESS } from '../../../lib/errors';
 import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const decodedToken = verifyTokenHeader(req);
   if (!decodedToken) {
     removeTokenCookie(res);
@@ -12,14 +13,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === 'PUT') {
-    return handlePUT(req, res, decodedToken);
+    return UpdateUser(req, res, decodedToken);
   } else {
     res.setHeader('Allow', ['PUT']);
     res.status(405).json(METHOD_NOT_ALLOWED);
   }
 }
 
-const handlePUT = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+export default withSentry(handler);
+
+const UpdateUser = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const { id } = req.query;
 
   if (String(token.userId) !== id.toString()) {
