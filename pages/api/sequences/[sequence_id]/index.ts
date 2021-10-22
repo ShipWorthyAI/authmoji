@@ -1,3 +1,4 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { getAccountBySecret } from '../../../../lib/accounts';
@@ -9,18 +10,20 @@ import { getAttemptsRemaining, getEmojiSequenceById } from '../../../../lib/sequ
 // Initialize the cors middleware
 const cors = initCorsMiddleware(['GET', 'OPTIONS']);
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   await cors(req, res);
 
   if (req.method === 'GET') {
-    return handleGET(req, res);
+    return GetSequence(req, res);
   } else {
     res.status(405).json(METHOD_NOT_ALLOWED);
     res.end();
   }
 }
 
-const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+export default withSentry(handler);
+
+const GetSequence = async (req: NextApiRequest, res: NextApiResponse) => {
   const apiKey = getAPIKey(req);
 
   if (apiKey || !isSameOriginRequest(req)) {

@@ -1,3 +1,4 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { INTERNAL_ERROR, NOT_AUTHORIZED } from '../../../lib/errors';
@@ -44,4 +45,4 @@ const createCheckoutSession = async (req: NextApiRequest, res: NextApiResponse) 
   }
 };
 
-export default createCheckoutSession;
+export default withSentry(createCheckoutSession);

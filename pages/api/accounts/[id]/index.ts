@@ -1,3 +1,4 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 import * as URI from 'urijs';
 
@@ -5,7 +6,7 @@ import { ACCOUNT_NOT_FOUND, INTERNAL_ERROR, METHOD_NOT_ALLOWED, NOT_AUTHORIZED, 
 import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../../lib/jwt';
 import prisma from '../../../../lib/prisma';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const decodedToken = verifyTokenHeader(req);
   if (!decodedToken) {
     removeTokenCookie(res);
@@ -21,6 +22,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(405).json(METHOD_NOT_ALLOWED);
   }
 }
+
+export default withSentry(handler);
 
 const GetAccount = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const { id } = req.query;

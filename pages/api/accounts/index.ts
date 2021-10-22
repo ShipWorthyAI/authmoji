@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 import * as URI from 'urijs';
 
@@ -13,7 +14,7 @@ import {
 import { AuthmojiToken, removeTokenCookie, verifyTokenHeader } from '../../../lib/jwt';
 import prisma from '../../../lib/prisma';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: NextApiRequest, res: NextApiResponse) {
   const decodedToken = verifyTokenHeader(req);
   if (!decodedToken) {
     removeTokenCookie(res);
@@ -21,9 +22,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === 'GET') {
-    return handleGET(req, res, decodedToken);
+    return ListAccounts(req, res, decodedToken);
   } else if (req.method === 'POST') {
-    return handlePOST(req, res, decodedToken);
+    return CreateAccount(req, res, decodedToken);
   } else {
     res.setHeader('Allow', ['GET', 'POST']);
     res.status(405).json(METHOD_NOT_ALLOWED);
@@ -31,7 +32,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 }
 
-const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+export default withSentry(handler);
+
+const ListAccounts = async (_req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const accounts = await prisma.account.findMany({
     where: { ownerId: token.userId },
     orderBy: {
@@ -54,7 +57,7 @@ const handleGET = async (_req: NextApiRequest, res: NextApiResponse, token: Auth
   );
 };
 
-const handlePOST = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
+const CreateAccount = async (req: NextApiRequest, res: NextApiResponse, token: AuthmojiToken) => {
   const { email, name, domain } = JSON.parse(req.body);
 
   if (!email) {

@@ -1,3 +1,4 @@
+import { withSentry } from '@sentry/nextjs';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 import { getAccountWithSubscription } from '../../../../lib/accounts';
@@ -41,7 +42,7 @@ const invoices = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default invoices;
+export default withSentry(invoices);
 
 const MapInvoices = invoice => {
   const lineItem = invoice.lines.data[0];
