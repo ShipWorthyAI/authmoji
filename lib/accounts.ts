@@ -51,6 +51,9 @@ export const getAccountByOwner = async (ownerId: number) => {
       include: {
         Subscription: true,
       },
+      orderBy: {
+        name: 'asc',
+      },
     });
 
     return account;
