@@ -164,7 +164,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                     For more information, please see our
                     <a
                       className="ml-1 font-medium underline"
-                      href="https://authmoji.com/docs"
+                      href="https://docs.authmoji.com"
                       target="_blank"
                       rel="noreferrer"
                     >
@@ -253,7 +253,7 @@ export default function Dashboard({ accountId, token, secret }: { accountId: str
                       No auths yet! Learn how to get started{' '}
                       <a
                         className="font-medium underline"
-                        href="https://authmoji.com/docs"
+                        href="https://docs.authmoji.com"
                         target="_blank"
                         rel="noreferrer"
                       >

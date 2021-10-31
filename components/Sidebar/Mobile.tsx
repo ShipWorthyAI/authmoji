@@ -151,7 +151,7 @@ export function MobileSidebar({
                 </a>
 
                 <a
-                  href="https://authmoji.com/docs"
+                  href="https://docs.authmoji.com"
                   className={classNames(
                     'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
                     'group flex items-center px-2 py-2 text-base font-medium rounded-md',

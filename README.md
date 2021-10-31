@@ -22,7 +22,7 @@
   <p align="center">
     Authmoji delivers a robust API and app that helps you verify and secure users and future proof your business with two-factor security (2FA).
     <br />
-    <a href="https://stoplight.lott.io/docs/authmoji"><strong>Explore the docs »</strong></a>
+    <a href="https://docs.authmoji.com"><strong>Explore the docs »</strong></a>
     <br />
     <br />
     <a href="https://next-authmoji.vercel.app/">View Demo</a>
@@ -195,4 +195,4 @@ Project Link: [https://github.com/lottamus/authmoji](https://github.com/lottamus
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://linkedin.com/in/chrisnlot
 [product-screenshot]: https://lott.io/authmoji.png
-[product-documentation]: https://stoplight.lott.io/docs/authmoji
+[product-documentation]: https://docs.authmoji.com
