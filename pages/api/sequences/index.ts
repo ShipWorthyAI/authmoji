@@ -1,5 +1,5 @@
 import { EmojiSequenceStatus } from '@prisma/client';
-import { withSentry } from '@sentry/nextjs';
+import { captureException, withSentry } from '@sentry/nextjs';
 import { isValidPhoneNumber, parseDigits } from 'libphonenumber-js/mobile';
 import { NextApiRequest, NextApiResponse } from 'next';
 
@@ -7,6 +7,7 @@ import { getAccountWithSubscription, isAccountOverFreeLimit } from '../../../lib
 import { initCorsMiddleware, isSameOriginRequest } from '../../../lib/cors';
 import {
   ACCOUNT_NOT_FOUND,
+  INTERNAL_ERROR,
   INVALID_API_KEY,
   INVALID_TEL,
   METHOD_NOT_ALLOWED,
@@ -27,7 +28,13 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   await cors(req, res);
 
   if (req.method === 'POST') {
-    return CreateSequence(req, res);
+    try {
+      return await createSequence(req, res);
+    } catch (error) {
+      captureException(error);
+      res.status(500).json(INTERNAL_ERROR);
+      res.end();
+    }
   } else {
     res.status(405).json(METHOD_NOT_ALLOWED);
     res.end();
@@ -39,7 +46,7 @@ export default withSentry(handler);
 /**
  * Upsert sequence for a given tel
  */
-const CreateSequence = async (req: NextApiRequest, res: NextApiResponse) => {
+const createSequence = async (req: NextApiRequest, res: NextApiResponse) => {
   let apiKey = getAPIKey(req);
 
   if (!apiKey) {
