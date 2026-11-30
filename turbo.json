@@ -4,6 +4,42 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": [
+        "HOST",
+        "VERCEL_URL",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "SENTRY_DSN"
+      ],
+      "passThroughEnv": [
+        "SENTRY_AUTH_TOKEN",
+        "DATABASE_URL",
+        "JWT_SECRET",
+        "JWT_TOKEN_NAME",
+        "AUTHMOJI_SECRET",
+        "STRIPE_SECRET_KEY",
+        "STRIPE_SECRET_KEY_LIVE",
+        "STRIPE_WEBHOOK_SECRET",
+        "TWILIO_ACCOUNT_SID",
+        "TWILIO_AUTH_TOKEN",
+        "TWILIO_NUMBER",
+        "TWILIO_MESSAGE_SERVICE",
+        "SEQUENCE_LENGTH",
+        "ANSWER_LENGTH",
+        "MAX_ATTEMPTS",
+        "MAX_SEQUENCES",
+        "MAX_FREE_SEQUENCES",
+        "SEQUENCE_EXPIRE_MINUTES",
+        "USAGE_THRESHOLD",
+        "USAGE_THREASHOLD"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env.production.local",
+        ".env.local",
+        ".env.production",
+        ".env"
+      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "typecheck": {
