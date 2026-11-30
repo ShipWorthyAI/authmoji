@@ -40,6 +40,9 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      - name: Build packages
+        run: bun run build --filter="@authmoji/*"
+
       - name: Format check
         run: bun run fmt:check
 
@@ -51,9 +54,6 @@ jobs:
 
       - name: Test
         run: bun run test
-
-      - name: Build packages
-        run: bun run build --filter="@authmoji/*"
 
   publish:
     name: Publish
