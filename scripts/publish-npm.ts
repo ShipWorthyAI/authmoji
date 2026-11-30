@@ -72,6 +72,19 @@ async function publishPackage(
     return;
   }
 
+  if (!dryRun) {
+    if (process.env.GITHUB_ACTIONS !== "true") {
+      throw new Error(
+        `Refusing to publish ${manifest.name}@${manifest.version} outside GitHub Actions. Publishing requires OIDC Trusted Publishing with npm provenance.`
+      );
+    }
+    if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL) {
+      throw new Error(
+        `Missing ACTIONS_ID_TOKEN_REQUEST_URL for ${manifest.name}@${manifest.version}. Ensure the publish job grants "id-token: write".`
+      );
+    }
+  }
+
   const packDir = await mkdtemp(path.join(tmpdir(), "authmoji-npm-pack-"));
   try {
     // Use `bun pm pack` so any workspace:* dependencies resolve to concrete versions.
@@ -96,8 +109,9 @@ async function publishPackage(
     const tarballPath = path.join(packDir, tarballs[0]!);
     const publishArgs = ["npm", "publish", tarballPath, "--access", "public"];
     if (dryRun) {
-      publishArgs.push("--dry-run");
-    } else if (process.env.GITHUB_ACTIONS === "true") {
+      // Dry-runs execute locally or in PR checks without an OIDC token.
+      publishArgs.push("--dry-run", "--provenance=false");
+    } else {
       publishArgs.push("--provenance");
     }
 

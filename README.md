@@ -110,11 +110,11 @@ Database scripts for `apps/web` (run with `bun --filter authmoji <script>` or fr
 
 ## Releases
 
-Packages under `@authmoji/*` are versioned with [Changesets](https://github.com/changesets/changesets) and published automatically to npm via `.github/workflows/release.yaml` on pushes to `main`.
+Packages under `@authmoji/*` are versioned with [Changesets](https://github.com/changesets/changesets) and published automatically to npm via `.github/workflows/release.yaml` using **npm Trusted Publishing (OIDC)** with SLSA provenance (no long-lived `NPM_TOKEN` secret required).
 
 1. Run `bun run changeset` and commit the generated `.changeset/*.md` file in your PR.
 2. When merged to `main`, the Release workflow opens or updates a `ci: release packages` PR.
-3. Merging the release PR builds `@authmoji/*` packages and publishes them to npm with provenance (`scripts/publish-npm.ts`).
+3. Merging the release PR builds `@authmoji/*` packages and publishes them to npm with `--provenance` (`scripts/publish-npm.ts`).
 
 ## Monorepo Structure
 
