@@ -5,14 +5,14 @@
   "main": "index.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lottamus/authmoji.com.git"
+    "url": "git+https://github.com/ShipWorthyAI/authmoji.git"
   },
   "author": "Chris Lott",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/lottamus/authmoji.com/issues"
+    "url": "https://github.com/ShipWorthyAI/authmoji/issues"
   },
-  "homepage": "https://github.com/lottamus/authmoji.com#readme",
+  "homepage": "https://github.com/ShipWorthyAI/authmoji#readme",
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
   },

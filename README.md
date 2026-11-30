@@ -14,7 +14,7 @@
 <div align="center">
 
 <h3 align="center">
-<a href="https://github.com/lottamus/authmoji">
+<a href="https://github.com/ShipWorthyAI/authmoji">
     <img src="https://static.tildacdn.com/tild3635-3330-4766-b939-336635666338/Authmoji.svg" alt="Authmoji" width="200">
   </a>
 </h3>
@@ -27,9 +27,9 @@
     <br />
     <a href="https://next-authmoji.vercel.app/">View Demo</a>
     ·
-    <a href="https://github.com/lottamus/authmoji/issues">Report Bug</a>
+    <a href="https://github.com/ShipWorthyAI/authmoji/issues">Report Bug</a>
     ·
-    <a href="https://github.com/lottamus/authmoji/issues">Request Feature</a>
+    <a href="https://github.com/ShipWorthyAI/authmoji/issues">Request Feature</a>
   </p>
 </div>
 
@@ -130,7 +130,7 @@ _For more examples, please refer to the [Documentation](https://example.com)_
 - [ ] Teams
 - [ ] PRO subscription
 
-See the [open issues](https://github.com/lottamus/authmoji/issues) for a full list of proposed features (and known issues).
+See the [open issues](https://github.com/ShipWorthyAI/authmoji/issues) for a full list of proposed features (and known issues).
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -168,7 +168,7 @@ See `LICENSE.md` for more information.
 
 Chris Lott - [@authmoji](https://twitter.com/authmoji) - chris@authmoji.com
 
-Project Link: [https://github.com/lottamus/authmoji](https://github.com/lottamus/authmoji)
+Project Link: [https://github.com/ShipWorthyAI/authmoji](https://github.com/ShipWorthyAI/authmoji)
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -182,16 +182,16 @@ Project Link: [https://github.com/lottamus/authmoji](https://github.com/lottamus
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/lottamus/authmoji.svg?style=for-the-badge
-[contributors-url]: https://github.com/lottamus/authmoji/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/lottamus/authmoji.svg?style=for-the-badge
-[forks-url]: https://github.com/lottamus/authmoji/network/members
-[stars-shield]: https://img.shields.io/github/stars/lottamus/authmoji.svg?style=for-the-badge
-[stars-url]: https://github.com/lottamus/authmoji/stargazers
-[issues-shield]: https://img.shields.io/github/issues/lottamus/authmoji.svg?style=for-the-badge
-[issues-url]: https://github.com/lottamus/authmoji/issues
-[license-shield]: https://img.shields.io/github/license/lottamus/authmoji.svg?style=for-the-badge
-[license-url]: https://github.com/lottamus/authmoji/blob/master/LICENSE.txt
+[contributors-shield]: https://img.shields.io/github/contributors/ShipWorthyAI/authmoji.svg?style=for-the-badge
+[contributors-url]: https://github.com/ShipWorthyAI/authmoji/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/ShipWorthyAI/authmoji.svg?style=for-the-badge
+[forks-url]: https://github.com/ShipWorthyAI/authmoji/network/members
+[stars-shield]: https://img.shields.io/github/stars/ShipWorthyAI/authmoji.svg?style=for-the-badge
+[stars-url]: https://github.com/ShipWorthyAI/authmoji/stargazers
+[issues-shield]: https://img.shields.io/github/issues/ShipWorthyAI/authmoji.svg?style=for-the-badge
+[issues-url]: https://github.com/ShipWorthyAI/authmoji/issues
+[license-shield]: https://img.shields.io/github/license/ShipWorthyAI/authmoji.svg?style=for-the-badge
+[license-url]: https://github.com/ShipWorthyAI/authmoji/blob/master/LICENSE.txt
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
 [linkedin-url]: https://linkedin.com/in/chrisnlot
 [product-screenshot]: https://lott.io/authmoji.png
