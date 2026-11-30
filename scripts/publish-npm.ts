@@ -128,8 +128,24 @@ async function publishPackage(
       );
     }
 
-    // Emit the tag marker that changesets/action reads to set published=true.
-    console.log(`New tag: ${manifest.name}@${manifest.version}`);
+    // Create the local git tag and emit the marker that changesets/action reads
+    // to push tags, create GitHub Releases, and set published=true.
+    const tag = `${manifest.name}@${manifest.version}`;
+    if (!dryRun) {
+      const existingTag = await run(
+        ["git", "rev-parse", "--verify", "--quiet", `refs/tags/${tag}`],
+        repoRoot
+      );
+      if (existingTag.exitCode !== 0) {
+        const tagResult = await run(["git", "tag", tag], repoRoot);
+        if (tagResult.exitCode !== 0) {
+          throw new Error(
+            `git tag ${tag} failed:\n${tagResult.stderr || tagResult.stdout}`
+          );
+        }
+      }
+    }
+    console.log(`New tag: ${tag}`);
   } finally {
     await rm(packDir, { force: true, recursive: true });
   }
