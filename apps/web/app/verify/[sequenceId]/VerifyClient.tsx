@@ -1,5 +1,6 @@
 "use client";
 
+import { extractEmojisFromText } from "@authmoji/better-auth/emojis";
 import { cn } from "@shipworthy/ui/lib/utils";
 import { useRouter } from "next/navigation";
 import {
@@ -76,28 +77,6 @@ const LOADING_SUBMIT_BUTTON = (
   </Button>
 );
 
-function extractMatchedEmojis(
-  value: string,
-  sortedValidEmojis: readonly string[]
-): string[] {
-  const matched: string[] = [];
-  let index = 0;
-
-  while (index < value.length) {
-    const found = sortedValidEmojis.find((emoji) =>
-      value.startsWith(emoji, index)
-    );
-    if (found) {
-      matched.push(found);
-      index += found.length;
-    } else {
-      index += 1;
-    }
-  }
-
-  return matched;
-}
-
 export function VerifyClient({ sequenceId }: { sequenceId: string }) {
   const {
     data: emojiSequence,
@@ -143,11 +122,6 @@ function VerifyGrid({ emojiSequence }: { emojiSequence: GetSequenceResponse }) {
   const emojis = useMemo(
     () => emojiSequence.sequence.split(",").filter(Boolean),
     [emojiSequence.sequence]
-  );
-
-  const sortedEmojis = useMemo(
-    () => emojis.toSorted((a, b) => b.length - a.length),
-    [emojis]
   );
 
   const selectedIndexMap = useMemo(() => {
@@ -203,7 +177,7 @@ function VerifyGrid({ emojiSequence }: { emojiSequence: GetSequenceResponse }) {
         return;
       }
 
-      const matched = extractMatchedEmojis(value, sortedEmojis);
+      const matched = extractEmojisFromText(value, emojis);
       if (matched.length === 0) {
         return;
       }
@@ -215,7 +189,7 @@ function VerifyGrid({ emojiSequence }: { emojiSequence: GetSequenceResponse }) {
         return Array.from(new Set([...prev, ...matched]));
       });
     },
-    [sortedEmojis]
+    [emojis]
   );
 
   const handleSubmit = () => {

@@ -98,15 +98,12 @@ const EMPTY_AUTHS_STATE = (
 
 export interface AuthsClientProps {
   accountId: string;
-  token: string;
 }
 
-export function AuthsClient({ accountId, token }: AuthsClientProps) {
+export function AuthsClient({ accountId }: AuthsClientProps) {
   const { account, isLoading: isLoadingAccount } = useAccount();
-  const { emojiSequences, isLoading: isLoadingSequences } = useSequences(
-    accountId,
-    token
-  );
+  const { emojiSequences, isLoading: isLoadingSequences } =
+    useSequences(accountId);
   const [currentFilterDays, setCurrentFilterDays] = useState(7);
 
   const filteredSequences = useMemo(() => {

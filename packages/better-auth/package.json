@@ -1,0 +1,82 @@
+{
+  "name": "@authmoji/better-auth",
+  "version": "0.1.0",
+  "description": "Authmoji plugin for Better Auth — emoji-based OTP and TOTP two-factor authentication",
+  "keywords": [
+    "authmoji",
+    "better-auth",
+    "better-auth-plugin",
+    "2fa",
+    "mfa",
+    "otp",
+    "totp",
+    "emoji",
+    "authentication"
+  ],
+  "homepage": "https://github.com/ShipWorthyAI/authmoji#readme",
+  "bugs": {
+    "url": "https://github.com/ShipWorthyAI/authmoji/issues"
+  },
+  "license": "MIT",
+  "author": "Chris Lott",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShipWorthyAI/authmoji.git",
+    "directory": "packages/better-auth"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "package.json",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./totp": {
+      "types": "./dist/totp.d.ts",
+      "import": "./dist/totp.js",
+      "default": "./dist/totp.js"
+    },
+    "./emojis": {
+      "types": "./dist/emojis.d.ts",
+      "import": "./dist/emojis.js",
+      "default": "./dist/emojis.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "check": "bun check",
+    "test": "bun test",
+    "clean": "rm -rf dist .turbo"
+  },
+  "peerDependencies": {
+    "better-auth": "^1.5.0"
+  },
+  "dependencies": {
+    "emojibase": "^18.0.0",
+    "emojibase-data": "^18.0.0",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@shipworthy/tsconfig": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "better-auth": "^1.7.28",
+    "typescript": "^7.0.2"
+  }
+}

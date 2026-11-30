@@ -1,15 +1,45 @@
 <p align="center">
-  <img src="./apps/web/public/authmoji.png" alt="Authmoji" height="68" />
+  <img src="./docs/assets/authmoji.png" alt="Authmoji" width="360" />
+</p>
+
+<h1 align="center">Authmoji</h1>
+
+<p align="center">
+  <strong>Self-hosted emoji two-factor authentication (OTP &amp; TOTP) for your own infrastructure</strong>
 </p>
 
 <p align="center">
-  Two-factor authentication (2FA) using emoji sequences — API and dashboard built as a Turborepo monorepo.
+  <a href="#packages">Packages</a> •
+  <a href="#local-development">Local Development</a> •
+  <a href="#scripts">Scripts</a> •
+  <a href="#releases">Releases</a> •
+  <a href="./packages/better-auth/README.md">Plugin Docs</a>
 </p>
+
+---
+
+## Packages
+
+### [`@authmoji/better-auth`](./packages/better-auth)
+
+Installable [Better Auth](https://better-auth.com) plugin providing self-hosted emoji-based **OTP**, **TOTP**, tap-grid challenges, backup codes, trusted devices, and account lockout:
+
+```sh
+npm install @authmoji/better-auth better-auth
+# or
+bun add @authmoji/better-auth better-auth
+```
+
+See [`packages/better-auth/README.md`](./packages/better-auth/README.md) for setup instructions, OTP/TOTP guides, and API documentation.
+
+### Reference Example App
+
+- [`apps/web`](./apps/web) (`authmoji`): Optional hosted Authmoji Next.js App Router web application and interactive example demonstrating the Authmoji emoji tap-grid UX.
 
 ## Prerequisites
 
 - [mise](https://mise.jdx.dev/) (manages Bun canary and Node 24 via `mise.toml`)
-- [Docker](https://www.docker.com/) (for local PostgreSQL via `docker-compose.yml`)
+- [Docker](https://www.docker.com/) (optional — only needed to run PostgreSQL for the `apps/web` example app via `docker-compose.yml`)
 
 Install the pinned toolchain and workspace dependencies:
 
@@ -19,6 +49,16 @@ bun install
 ```
 
 ## Local Development
+
+### Working on `@authmoji/better-auth`
+
+```sh
+bun --filter @authmoji/better-auth test
+bun --filter @authmoji/better-auth build
+bun --filter @authmoji/better-auth typecheck
+```
+
+### Running the Optional Reference Web App (`apps/web`)
 
 1. Start PostgreSQL:
 
@@ -48,15 +88,17 @@ Run from the repository root:
 | --------------- | ------------------------------------------------------------------------- |
 | `bun dev`       | Start all apps in development mode via Turborepo                          |
 | `bun build`     | Build all apps and packages via Turborepo                                 |
+| `bun test`      | Run unit and integration tests across workspaces via Turborepo            |
 | `bun lint`      | Lint the codebase with Bun canary's built-in type-aware linter            |
 | `bun lint:fix`  | Auto-fix lint issues                                                      |
 | `bun fmt`       | Format code (including import and Tailwind class sorting) with Bun canary |
 | `bun fmt:check` | Verify formatting without writing changes                                 |
 | `bun check`     | Run Bun's native TypeScript checker                                       |
 | `bun typecheck` | Run TypeScript (`tsgo`) type checking across workspaces via Turborepo     |
-| `bun clean`     | Remove build and cache directories (`.next`, `.turbo`)                    |
+| `bun changeset` | Create a Changeset entry for releasing `@authmoji/*` npm packages         |
+| `bun clean`     | Remove build and cache directories (`dist`, `.next`, `.turbo`)            |
 
-Database scripts (run with `bun --filter authmoji <script>` or from `apps/web`):
+Database scripts for `apps/web` (run with `bun --filter authmoji <script>` or from `apps/web`):
 
 | Command       | Description                                         |
 | ------------- | --------------------------------------------------- |
@@ -66,24 +108,20 @@ Database scripts (run with `bun --filter authmoji <script>` or from `apps/web`):
 | `db:studio`   | Open Drizzle Studio                                 |
 | `db:seed`     | Seed the database with initial data                 |
 
+## Releases
+
+Packages under `@authmoji/*` are versioned with [Changesets](https://github.com/changesets/changesets) and published automatically to npm via `.github/workflows/release.yaml` on pushes to `main`.
+
+1. Run `bun run changeset` and commit the generated `.changeset/*.md` file in your PR.
+2. When merged to `main`, the Release workflow opens or updates a `ci: release packages` PR.
+3. Merging the release PR builds `@authmoji/*` packages and publishes them to npm with provenance (`scripts/publish-npm.ts`).
+
 ## Monorepo Structure
 
-### Apps & Packages
-
-- [`apps/web`](./apps/web) (`authmoji`): Next.js App Router web application and API
-- [`packages/ui`](./packages/ui) (`@shipworthy/ui`): Shared shadcn/ui component library (React 19, Tailwind CSS v4, Radix UI, Lucide icons)
+- [`packages/better-auth`](./packages/better-auth) (`@authmoji/better-auth`): Better Auth plugin & standalone emoji OTP/TOTP utilities
+- [`apps/web`](./apps/web) (`authmoji`): Optional hosted web app and reference example (Next.js App Router, Drizzle ORM, PostgreSQL)
+- [`packages/ui`](./packages/ui) (`@shipworthy/ui`): Shared shadcn/ui component library for `apps/web`
 - [`packages/tsconfig`](./packages/tsconfig) (`@shipworthy/tsconfig`): Shared TypeScript 7 configurations
-
-### Tech Stack
-
-- [Bun](https://bun.sh/) canary runtime, package manager, linter (`bun lint`), formatter (`bun fmt`), and checker (`bun check`)
-- [mise](https://mise.jdx.dev/) for pinned toolchain management
-- [Turborepo](https://turborepo.dev/) for monorepo orchestration and caching
-- [Next.js](https://nextjs.org/) App Router & React 19
-- [Drizzle ORM](https://orm.drizzle.team/) with PostgreSQL (`postgres`)
-- [Tailwind CSS v4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
-- [TypeScript 7](https://www.typescriptlang.org/) (`tsgo`)
-- [Twilio](https://www.twilio.com/) for SMS delivery & [Stripe](https://stripe.com/) for billing
 
 ## License
 

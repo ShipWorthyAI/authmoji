@@ -3,19 +3,17 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { accounts, emojiSequences } from "@/db/schema";
+import { getRequestSession } from "@/lib/auth";
 import { ACCOUNT_NOT_FOUND, NOT_AUTHORIZED } from "@/lib/errors";
-import { clearAuthCookie, verifyTokenHeader } from "@/lib/jwt";
 import type { SequenceListItem } from "@/types/sequences";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken) {
-    const response = NextResponse.json(NOT_AUTHORIZED, { status: 401 });
-    clearAuthCookie(response);
-    return response;
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   const { id } = await context.params;
@@ -25,7 +23,7 @@ export async function GET(
     .where(eq(accounts.id, id))
     .limit(1);
 
-  if (!account || account.ownerId !== decodedToken.userId) {
+  if (!account || account.ownerId !== session.user.id) {
     return NextResponse.json(ACCOUNT_NOT_FOUND, { status: 404 });
   }
 

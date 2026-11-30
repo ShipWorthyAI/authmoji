@@ -5,7 +5,6 @@ import {
   jsonb,
   pgEnum,
   pgTable,
-  serial,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
@@ -17,16 +16,6 @@ export const emojiSequenceStatusEnum = pgEnum("EmojiSequenceStatus", [
 ]);
 
 export const priceTypeEnum = pgEnum("PriceType", ["one_time", "recurring"]);
-
-export const subscriptionStatusEnum = pgEnum("SubscriptionStatus", [
-  "trialing",
-  "active",
-  "canceled",
-  "incomplete",
-  "incomplete_expired",
-  "past_due",
-  "unpaid",
-]);
 
 export const EmojiSequenceStatus = {
   PENDING: "PENDING",
@@ -40,18 +29,26 @@ export type EmojiSequenceStatus =
 export type PriceType = (typeof priceTypeEnum.enumValues)[number];
 
 export type SubscriptionStatus =
-  (typeof subscriptionStatusEnum.enumValues)[number];
+  | "active"
+  | "canceled"
+  | "incomplete"
+  | "incomplete_expired"
+  | "past_due"
+  | "paused"
+  | "trialing"
+  | "unpaid";
 
 export const users = pgTable("User", {
-  id: serial("id").primaryKey(),
-  name: text("name"),
-  tel: text("tel").notNull().unique(),
-  verified: boolean("verified").notNull().default(false),
-  attempts: integer("attempts").notNull().default(0),
-  sequences: integer("sequences").notNull().default(0),
-  completed: integer("completed").notNull().default(0),
-  email: text("email").unique(),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
   emailVerified: boolean("emailVerified").notNull().default(false),
+  image: text("image"),
+  authmojiEnabled: boolean("authmojiEnabled").notNull().default(false),
+  stripeCustomerId: text("stripeCustomerId"),
+  tel: text("tel").unique(),
   createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
   updatedAt: timestamp("updatedAt", { precision: 3 })
     .notNull()
@@ -59,12 +56,95 @@ export const users = pgTable("User", {
     .$onUpdateFn(() => new Date()),
 });
 
+export const sessions = pgTable(
+  "Session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expiresAt", { precision: 3 }).notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3 })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date()),
+    ipAddress: text("ipAddress"),
+    userAgent: text("userAgent"),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+  },
+  (table) => [index("Session.userId_index").on(table.userId)]
+);
+
+export const authAccounts = pgTable(
+  "AuthAccount",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("accountId").notNull(),
+    providerId: text("providerId").notNull(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    accessToken: text("accessToken"),
+    refreshToken: text("refreshToken"),
+    idToken: text("idToken"),
+    accessTokenExpiresAt: timestamp("accessTokenExpiresAt", { precision: 3 }),
+    refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt", { precision: 3 }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3 })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date()),
+  },
+  (table) => [index("AuthAccount.userId_index").on(table.userId)]
+);
+
+export const verifications = pgTable(
+  "Verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expiresAt", { precision: 3 }).notNull(),
+    createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { precision: 3 })
+      .notNull()
+      .$defaultFn(() => new Date())
+      .$onUpdateFn(() => new Date()),
+  },
+  (table) => [index("Verification.identifier_index").on(table.identifier)]
+);
+
+export const authmojis = pgTable(
+  "Authmoji",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backupCodes").notNull(),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    verified: boolean("verified").notNull().default(false),
+    lastTotpCounter: integer("lastTotpCounter"),
+    failedVerificationCount: integer("failedVerificationCount")
+      .notNull()
+      .default(0),
+    lockedUntil: timestamp("lockedUntil", { precision: 3 }),
+  },
+  (table) => [
+    index("Authmoji.secret_index").on(table.secret),
+    index("Authmoji.userId_index").on(table.userId),
+  ]
+);
+
 export const accounts = pgTable("Account", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
-  ownerId: integer("ownerId")
+  ownerId: text("ownerId")
     .notNull()
     .references(() => users.id, { onDelete: "cascade", onUpdate: "cascade" }),
   stripeCustomerId: text("stripeCustomerId").unique(),
@@ -149,37 +229,42 @@ export const prices = pgTable("Price", {
     .$onUpdateFn(() => new Date()),
 });
 
-export const subscriptions = pgTable("Subscription", {
-  id: text("id").primaryKey(),
-  status: subscriptionStatusEnum("status").notNull(),
-  metadata: jsonb("metadata").$type<Record<string, string>>().notNull(),
-  priceId: text("priceId")
-    .notNull()
-    .references(() => prices.id, { onDelete: "cascade", onUpdate: "cascade" }),
-  cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").notNull(),
-  currentPeriodStart: timestamp("currentPeriodStart", {
-    precision: 3,
-  }).notNull(),
-  currentPeriodEnd: timestamp("currentPeriodEnd", { precision: 3 }).notNull(),
-  endedAt: timestamp("endedAt", { precision: 3 }),
-  cancelAt: timestamp("cancelAt", { precision: 3 }),
-  canceledAt: timestamp("canceledAt", { precision: 3 }),
-  createdAt: timestamp("createdAt", { precision: 3 }).notNull().defaultNow(),
-  updatedAt: timestamp("updatedAt", { precision: 3 })
-    .notNull()
-    .$defaultFn(() => new Date())
-    .$onUpdateFn(() => new Date()),
-  accountId: text("accountId")
-    .notNull()
-    .unique()
-    .references(() => accounts.id, {
-      onDelete: "cascade",
-      onUpdate: "cascade",
-    }),
-});
+export const subscriptions = pgTable(
+  "Subscription",
+  {
+    id: text("id").primaryKey(),
+    plan: text("plan").notNull(),
+    referenceId: text("referenceId").notNull(),
+    stripeCustomerId: text("stripeCustomerId"),
+    stripeSubscriptionId: text("stripeSubscriptionId"),
+    status: text("status").notNull().default("incomplete"),
+    periodStart: timestamp("periodStart", { precision: 3 }),
+    periodEnd: timestamp("periodEnd", { precision: 3 }),
+    trialStart: timestamp("trialStart", { precision: 3 }),
+    trialEnd: timestamp("trialEnd", { precision: 3 }),
+    cancelAtPeriodEnd: boolean("cancelAtPeriodEnd").default(false),
+    cancelAt: timestamp("cancelAt", { precision: 3 }),
+    canceledAt: timestamp("canceledAt", { precision: 3 }),
+    endedAt: timestamp("endedAt", { precision: 3 }),
+    seats: integer("seats"),
+    billingInterval: text("billingInterval"),
+    stripeScheduleId: text("stripeScheduleId"),
+  },
+  (table) => [
+    index("Subscription.referenceId_index").on(table.referenceId),
+    index("Subscription.stripeCustomerId_index").on(table.stripeCustomerId),
+    index("Subscription.stripeSubscriptionId_index").on(
+      table.stripeSubscriptionId
+    ),
+  ]
+);
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type Session = typeof sessions.$inferSelect;
+export type AuthAccount = typeof authAccounts.$inferSelect;
+export type Verification = typeof verifications.$inferSelect;
+export type Authmoji = typeof authmojis.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
 export type EmojiSequence = typeof emojiSequences.$inferSelect;

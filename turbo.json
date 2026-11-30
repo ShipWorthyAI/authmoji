@@ -16,6 +16,9 @@
         "DATABASE_URL",
         "JWT_SECRET",
         "JWT_TOKEN_NAME",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
+        "BETTER_AUTH_TRUSTED_ORIGINS",
         "AUTHMOJI_SECRET",
         "STRIPE_SECRET_KEY",
         "STRIPE_SECRET_KEY_LIVE",
@@ -40,7 +43,11 @@
         ".env.production",
         ".env"
       ],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": false
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

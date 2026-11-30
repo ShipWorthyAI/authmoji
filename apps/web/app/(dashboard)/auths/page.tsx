@@ -15,10 +15,10 @@ export default async function AuthsPage() {
     redirect("/");
   }
 
-  const account = await getOwnerAccount(session.payload.userId);
+  const account = await getOwnerAccount(session.user.id);
   if (!account) {
     redirect("/setup");
   }
 
-  return <AuthsClient accountId={account.id} token={session.token} />;
+  return <AuthsClient accountId={account.id} />;
 }

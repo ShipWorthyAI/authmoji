@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { accounts, users } from "@/db/schema";
 import { getAccountsByOwner } from "@/lib/accounts";
+import { getRequestSession } from "@/lib/auth";
 import { isEmailValid } from "@/lib/email";
 import {
   BAD_REQUEST,
@@ -11,13 +12,6 @@ import {
   NOT_AUTHORIZED,
   SUCCESS,
 } from "@/lib/errors";
-import { clearAuthCookie, verifyTokenHeader } from "@/lib/jwt";
-
-function unauthorizedResponse() {
-  const response = NextResponse.json(NOT_AUTHORIZED, { status: 401 });
-  clearAuthCookie(response);
-  return response;
-}
 
 function isUniqueViolation(error: unknown): boolean {
   if (!error || typeof error !== "object") {
@@ -28,19 +22,19 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export async function GET(request: Request) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken) {
-    return unauthorizedResponse();
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
-  const userAccounts = await getAccountsByOwner(decodedToken.userId);
+  const userAccounts = await getAccountsByOwner(session.user.id);
   return NextResponse.json(userAccounts, { status: 200 });
 }
 
 export async function POST(request: Request) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken) {
-    return unauthorizedResponse();
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   let body: { email?: unknown; name?: unknown; domain?: unknown };
@@ -54,7 +48,10 @@ export async function POST(request: Request) {
     return NextResponse.json(BAD_REQUEST, { status: 400 });
   }
 
-  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const email =
+    typeof body.email === "string" && body.email.trim()
+      ? body.email.trim()
+      : session.user.email;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const domain = typeof body.domain === "string" ? body.domain.trim() : "";
 
@@ -104,22 +101,24 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    await db
-      .update(users)
-      .set({ email })
-      .where(eq(users.id, decodedToken.userId));
-  } catch (error) {
-    console.error("Error updating user email when creating account", error);
+  if (email !== session.user.email) {
+    try {
+      await db
+        .update(users)
+        .set({ email })
+        .where(eq(users.id, session.user.id));
+    } catch (error) {
+      console.error("Error updating user email when creating account", error);
 
-    if (isUniqueViolation(error)) {
-      return NextResponse.json(
-        { ...BAD_REQUEST, message: "This email has already been claimed." },
-        { status: 400 }
-      );
+      if (isUniqueViolation(error)) {
+        return NextResponse.json(
+          { ...BAD_REQUEST, message: "This email has already been claimed." },
+          { status: 400 }
+        );
+      }
+
+      return NextResponse.json(INTERNAL_ERROR, { status: 500 });
     }
-
-    return NextResponse.json(INTERNAL_ERROR, { status: 500 });
   }
 
   try {
@@ -128,12 +127,12 @@ export async function POST(request: Request) {
       .values({
         name,
         domain: parsedHost,
-        ownerId: decodedToken.userId,
+        ownerId: session.user.id,
       })
       .returning();
 
     console.log("Successfully created an account", {
-      user: decodedToken.userId,
+      user: session.user.id,
       email,
       accountId: account?.id,
     });

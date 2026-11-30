@@ -26,11 +26,13 @@ import {
 } from "@shipworthy/ui/components/table";
 import { cn } from "@shipworthy/ui/lib/utils";
 import { ExternalLink, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type FormEvent, memo, useState } from "react";
 
 import { AccountHeader } from "@/components/AccountHeader";
 import { useAccount } from "@/hooks/useAccount";
 import { useInvoices } from "@/hooks/useInvoices";
+import { authClient } from "@/lib/auth-client";
 
 export type BillingPlan = {
   id: string;
@@ -42,9 +44,11 @@ export type BillingPlan = {
 };
 
 export interface BillingClientProps {
-  token: string;
   accountId: string;
   priceId: string | null;
+  stripeSubscriptionId: string | null;
+  cancelAtPeriodEnd: boolean;
+  hasStripeCustomer: boolean;
   prices: BillingPlan[];
 }
 
@@ -99,9 +103,11 @@ const EMPTY_INVOICES_STATE = (
 );
 
 export function BillingClient({
-  token,
   accountId,
   priceId,
+  stripeSubscriptionId,
+  cancelAtPeriodEnd,
+  hasStripeCustomer,
   prices,
 }: BillingClientProps) {
   const { account, isLoading: isLoadingAccount } = useAccount();
@@ -115,90 +121,120 @@ export function BillingClient({
           PLAN_SKELETON
         ) : (
           <PlanSelection
-            token={token}
             accountId={accountId}
             priceId={priceId}
+            stripeSubscriptionId={stripeSubscriptionId}
+            cancelAtPeriodEnd={cancelAtPeriodEnd}
+            hasStripeCustomer={hasStripeCustomer}
             prices={prices}
           />
         )}
 
-        <BillingHistory token={token} accountId={accountId} />
+        <BillingHistory accountId={accountId} />
       </div>
     </>
   );
 }
 
 interface PlanSelectionProps {
-  token: string;
   accountId: string;
   priceId: string | null;
+  stripeSubscriptionId: string | null;
+  cancelAtPeriodEnd: boolean;
+  hasStripeCustomer: boolean;
   prices: BillingPlan[];
 }
 
 function PlanSelection({
-  token,
   accountId,
   priceId,
+  stripeSubscriptionId,
+  cancelAtPeriodEnd,
+  hasStripeCustomer,
   prices,
 }: PlanSelectionProps) {
+  const router = useRouter();
   const currentPriceId = priceId ?? "";
   const [isLoading, setIsLoading] = useState(false);
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
   const [selectedPriceId, setSelectedPriceId] =
     useState<string>(currentPriceId);
 
   const isCancelSubscription = Boolean(priceId) && selectedPriceId === "";
-  const isDisabled = selectedPriceId === currentPriceId || isLoading;
+  const isBusy = isLoading || isOpeningPortal || isRestoring;
+  const isDisabled = selectedPriceId === currentPriceId || isBusy;
 
   let buttonText = "Subscribe";
   if (isLoading) {
-    buttonText = "Subscribing...";
+    buttonText = isCancelSubscription ? "Canceling..." : "Subscribing...";
   } else if (isCancelSubscription) {
     buttonText = "Cancel Subscription";
+  } else if (priceId && selectedPriceId !== currentPriceId) {
+    buttonText = "Switch Plan";
   }
 
   const handleCheckout = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (isCancelSubscription) {
-      window.location.assign(
-        `mailto:support@authmoji.com?subject=${encodeURIComponent(
-          "Cancel Subscription"
-        )}&body=${encodeURIComponent(
-          `Hello,\n\nPlease cancel my subscription for account: ${accountId}.\n\nThank you!`
-        )}`
-      );
-      return;
-    }
-
-    if (selectedPriceId === currentPriceId || selectedPriceId === "") {
+    if (selectedPriceId === currentPriceId || isBusy) {
       return;
     }
 
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({ priceId: selectedPriceId, accountId }),
+      if (isCancelSubscription) {
+        const { data, error } = await authClient.subscription.cancel({
+          referenceId: accountId,
+          subscriptionId: stripeSubscriptionId ?? undefined,
+          returnUrl: "/billing",
+          disableRedirect: true,
+        });
+
+        if (error) {
+          toast.error(error.message || "Unable to cancel subscription.");
+          setIsLoading(false);
+          return;
+        }
+
+        if (data?.url) {
+          window.location.assign(data.url);
+          return;
+        }
+
+        toast.error("Unable to start cancellation flow.");
+        setIsLoading(false);
+        return;
+      }
+
+      if (selectedPriceId === "") {
+        setIsLoading(false);
+        return;
+      }
+
+      const { data, error } = await authClient.subscription.upgrade({
+        plan: selectedPriceId,
+        referenceId: accountId,
+        subscriptionId: stripeSubscriptionId ?? undefined,
+        successUrl: "/billing",
+        cancelUrl: "/billing",
+        returnUrl: "/billing",
+        disableRedirect: true,
       });
 
-      const data = (await response.json()) as {
-        sessionId?: string;
-        url?: string | null;
-        message?: string;
-      };
+      if (error) {
+        toast.error(error.message || "Unable to start checkout session.");
+        setIsLoading(false);
+        return;
+      }
 
-      if (response.ok && data.url) {
+      if (data?.url) {
         window.location.assign(data.url);
         return;
       }
 
-      toast.error(data.message || "Unable to start checkout session.");
+      toast.error("Unable to start checkout session.");
       setIsLoading(false);
     } catch {
       toast.error("Something went wrong starting checkout. Please try again.");
@@ -206,14 +242,84 @@ function PlanSelection({
     }
   };
 
+  const handleOpenBillingPortal = async () => {
+    if (isBusy) return;
+    setIsOpeningPortal(true);
+
+    try {
+      const { data, error } = await authClient.subscription.billingPortal({
+        referenceId: accountId,
+        returnUrl: "/billing",
+        disableRedirect: true,
+      });
+
+      if (error) {
+        toast.error(error.message || "Unable to open billing portal.");
+        setIsOpeningPortal(false);
+        return;
+      }
+
+      if (data?.url) {
+        window.location.assign(data.url);
+        return;
+      }
+
+      toast.error("Unable to open billing portal.");
+      setIsOpeningPortal(false);
+    } catch {
+      toast.error("Something went wrong opening the billing portal.");
+      setIsOpeningPortal(false);
+    }
+  };
+
+  const handleRestoreSubscription = async () => {
+    if (isBusy) return;
+    setIsRestoring(true);
+
+    try {
+      const { error } = await authClient.subscription.restore({
+        referenceId: accountId,
+        subscriptionId: stripeSubscriptionId ?? undefined,
+      });
+
+      if (error) {
+        toast.error(error.message || "Unable to restore subscription.");
+        setIsRestoring(false);
+        return;
+      }
+
+      toast.success("Subscription restored.");
+      router.refresh();
+      setIsRestoring(false);
+    } catch {
+      toast.error("Something went wrong restoring your subscription.");
+      setIsRestoring(false);
+    }
+  };
+
   return (
     <section aria-labelledby="plan-heading">
       <form onSubmit={(event) => void handleCheckout(event)}>
         <Card className="overflow-hidden pb-0">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
             <CardTitle id="plan-heading" className="text-lg">
               Plan
             </CardTitle>
+
+            {hasStripeCustomer ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isBusy}
+                onClick={() => void handleOpenBillingPortal()}
+              >
+                {isOpeningPortal ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Manage Billing
+              </Button>
+            ) : null}
           </CardHeader>
 
           <CardContent>
@@ -258,6 +364,11 @@ function PlanSelection({
                             Current Plan
                           </Badge>
                         ) : null}
+                        {isCurrentPlan && cancelAtPeriodEnd ? (
+                          <Badge variant="destructive">
+                            Cancels at period end
+                          </Badge>
+                        ) : null}
                         {plan.disabled ? (
                           <Badge variant="secondary">Coming Soon</Badge>
                         ) : null}
@@ -296,7 +407,21 @@ function PlanSelection({
             </RadioGroup>
           </CardContent>
 
-          <CardFooter className="bg-muted/40 justify-end border-t py-4">
+          <CardFooter className="bg-muted/40 justify-end gap-2 border-t py-4">
+            {cancelAtPeriodEnd && stripeSubscriptionId ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isBusy}
+                onClick={() => void handleRestoreSubscription()}
+              >
+                {isRestoring ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : null}
+                Restore Subscription
+              </Button>
+            ) : null}
+
             <Button
               type="submit"
               variant={isCancelSubscription ? "destructive" : "default"}
@@ -315,15 +440,13 @@ function PlanSelection({
 }
 
 interface BillingHistoryProps {
-  token: string;
   accountId: string;
 }
 
 const BillingHistory = memo(function BillingHistory({
-  token,
   accountId,
 }: BillingHistoryProps) {
-  const { invoices, isLoading } = useInvoices(accountId, token);
+  const { invoices, isLoading } = useInvoices(accountId);
 
   return (
     <section aria-labelledby="billing-history-heading">

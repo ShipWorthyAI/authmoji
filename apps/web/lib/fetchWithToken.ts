@@ -2,15 +2,10 @@ import type { QueryFunctionContext } from "@tanstack/react-query";
 
 export const fetchWithToken = async <T = unknown>({
   queryKey,
-}: QueryFunctionContext<readonly [string, string?]>): Promise<T> => {
-  const [url, token] = queryKey;
+}: QueryFunctionContext<readonly [string]>): Promise<T> => {
+  const [url] = queryKey;
 
-  const headers: HeadersInit = {};
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const response = await fetch(url, { headers });
+  const response = await fetch(url, { credentials: "same-origin" });
   if (!response.ok) {
     const errorBody: unknown = await (
       response.json() as Promise<unknown>

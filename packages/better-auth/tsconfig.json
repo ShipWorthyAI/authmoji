@@ -1,0 +1,12 @@
+{
+  "extends": "@shipworthy/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "target": "ES2022",
+    "resolveJsonModule": true,
+    "types": ["bun"],
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

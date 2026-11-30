@@ -3,20 +3,14 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { getRequestSession } from "@/lib/auth";
 import { NOT_AUTHORIZED } from "@/lib/errors";
-import { clearAuthCookie, verifyTokenHeader } from "@/lib/jwt";
 import type { UserProfile } from "@/types/sequences";
 
-function unauthorizedResponse() {
-  const response = NextResponse.json(NOT_AUTHORIZED, { status: 401 });
-  clearAuthCookie(response);
-  return response;
-}
-
 export async function GET(request: Request) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken || !decodedToken.userId) {
-    return unauthorizedResponse();
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   const [user] = await db
@@ -26,13 +20,14 @@ export async function GET(request: Request) {
       email: users.email,
       emailVerified: users.emailVerified,
       tel: users.tel,
+      authmojiEnabled: users.authmojiEnabled,
     })
     .from(users)
-    .where(eq(users.id, decodedToken.userId))
+    .where(eq(users.id, session.user.id))
     .limit(1);
 
   if (!user) {
-    return unauthorizedResponse();
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   const profile: UserProfile = user;

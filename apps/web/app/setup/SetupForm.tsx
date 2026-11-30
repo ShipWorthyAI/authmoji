@@ -10,11 +10,11 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { isEmailValid } from "@/lib/email";
 
-export function SetupForm({ token }: { token: string }) {
+export function SetupForm({ defaultEmail }: { defaultEmail: string }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
   const [accountName, setAccountName] = useState("");
   const [accountDomain, setAccountDomain] = useState("");
 
@@ -37,9 +37,9 @@ export function SetupForm({ token }: { token: string }) {
     try {
       const response = await fetch("/api/accounts", {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           email: trimmedEmail,
@@ -71,11 +71,13 @@ export function SetupForm({ token }: { token: string }) {
   return (
     <Card
       emoji="🏁"
-      title="Create Account"
+      title="Create Project"
       subtitle="Provide your company name, email, and domain"
     >
       <form
-        onSubmit={handleSubmit}
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
         className="mt-8 flex w-72 flex-col gap-4"
         noValidate
       >

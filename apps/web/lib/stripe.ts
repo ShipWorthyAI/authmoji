@@ -1,19 +1,18 @@
+import type { StripePlan } from "@better-auth/stripe";
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
 
 import { db } from "@/db";
-import {
-  accounts,
-  prices,
-  type PriceType,
-  products,
-  subscriptions,
-  type SubscriptionStatus,
-  subscriptionStatusEnum,
-} from "@/db/schema";
+import { prices, type PriceType, products } from "@/db/schema";
 import type { InvoiceItem } from "@/types/sequences";
 
 let stripeClient: Stripe | undefined;
+
+export function isStripeConfigured(): boolean {
+  return Boolean(
+    process.env.STRIPE_SECRET_KEY_LIVE || process.env.STRIPE_SECRET_KEY
+  );
+}
 
 export function getStripe(): Stripe {
   if (!stripeClient) {
@@ -41,22 +40,8 @@ export const stripe: Stripe = new Proxy({} as Stripe, {
   },
 });
 
-export const toDateTime = (secs: number): Date => {
-  return new Date(secs * 1000);
-};
-
 function normalizePriceType(type: Stripe.Price.Type): PriceType {
   return type === "recurring" ? "recurring" : "one_time";
-}
-
-function normalizeSubscriptionStatus(
-  status: Stripe.Subscription.Status
-): SubscriptionStatus {
-  const validStatuses: readonly string[] = subscriptionStatusEnum.enumValues;
-  if (validStatuses.includes(status)) {
-    return status as SubscriptionStatus;
-  }
-  return "unpaid";
 }
 
 export const upsertProductRecord = async (
@@ -124,128 +109,6 @@ export const upsertPriceRecord = async (price: Stripe.Price): Promise<void> => {
     });
 };
 
-export const manageSubscriptionStatusChange = async (
-  subscriptionId: string,
-  stripeCustomerId: string
-): Promise<void> => {
-  const account = await db.query.accounts.findFirst({
-    where: { stripeCustomerId },
-  });
-
-  if (!account) {
-    throw new Error(
-      `Failed to find account for customer ID: ${stripeCustomerId}`
-    );
-  }
-
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId, {
-    expand: ["default_payment_method"],
-  });
-
-  const primaryItem = subscription.items.data[0];
-  if (!primaryItem) {
-    throw new Error(
-      `Subscription ${subscription.id} has no subscription items`
-    );
-  }
-
-  const status = normalizeSubscriptionStatus(subscription.status);
-
-  const subscriptionData = {
-    id: subscription.id,
-    accountId: account.id,
-    metadata: subscription.metadata,
-    status,
-    priceId: primaryItem.price.id,
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
-    cancelAt: subscription.cancel_at
-      ? toDateTime(subscription.cancel_at)
-      : null,
-    canceledAt: subscription.canceled_at
-      ? toDateTime(subscription.canceled_at)
-      : null,
-    currentPeriodStart: toDateTime(primaryItem.current_period_start),
-    currentPeriodEnd: toDateTime(primaryItem.current_period_end),
-    endedAt: subscription.ended_at ? toDateTime(subscription.ended_at) : null,
-  };
-
-  if (subscriptionData.status === "canceled") {
-    console.log(
-      `Deleting subscription ${subscription.id} for account ${account.id}`
-    );
-    await db.delete(subscriptions).where(eq(subscriptions.id, subscription.id));
-  } else {
-    console.log(
-      `Updating subscription ${subscription.id} status ${subscription.status} for account ${account.id}`
-    );
-    await db
-      .insert(subscriptions)
-      .values(subscriptionData)
-      .onConflictDoUpdate({
-        target: subscriptions.id,
-        set: {
-          accountId: subscriptionData.accountId,
-          metadata: subscriptionData.metadata,
-          status: subscriptionData.status,
-          priceId: subscriptionData.priceId,
-          cancelAtPeriodEnd: subscriptionData.cancelAtPeriodEnd,
-          cancelAt: subscriptionData.cancelAt,
-          canceledAt: subscriptionData.canceledAt,
-          currentPeriodStart: subscriptionData.currentPeriodStart,
-          currentPeriodEnd: subscriptionData.currentPeriodEnd,
-          endedAt: subscriptionData.endedAt,
-          updatedAt: new Date(),
-        },
-      });
-  }
-};
-
-export const createOrRetrieveCustomer = async (
-  userId: number,
-  accountId: string
-): Promise<string> => {
-  const account = await db.query.accounts.findFirst({
-    where: { id: accountId },
-  });
-
-  if (!account || account.ownerId !== userId) {
-    throw new Error(`Failed to find account for ID: ${accountId}`);
-  }
-
-  if (account.stripeCustomerId) {
-    return account.stripeCustomerId;
-  }
-
-  const user = await db.query.users.findFirst({
-    where: { id: userId },
-  });
-
-  if (!user) {
-    throw new Error(`Failed to find user for ID: ${userId}`);
-  }
-
-  const customer = await stripe.customers.create({
-    name: user.name ?? undefined,
-    email: user.email ?? undefined,
-    phone: user.tel,
-    metadata: {
-      userId: String(user.id),
-      accountId: account.id,
-    },
-  });
-
-  await db
-    .update(accounts)
-    .set({
-      stripeCustomerId: customer.id,
-      updatedAt: new Date(),
-    })
-    .where(eq(accounts.id, account.id));
-
-  console.log(`New customer created for ${accountId}.`);
-  return customer.id;
-};
-
 export const updateStripeUsage = async (
   stripeCustomerIdOrSubscriptionId: string,
   quantity?: number
@@ -304,19 +167,15 @@ function mapStripeInvoice(invoice: Stripe.Invoice): InvoiceItem {
 
 export const getAccountInvoices = async (
   stripeCustomerId: string,
-  subscriptionId: string
+  stripeSubscriptionId?: string | null
 ): Promise<InvoiceItem[]> => {
+  const filter = stripeSubscriptionId
+    ? { customer: stripeCustomerId, subscription: stripeSubscriptionId }
+    : { customer: stripeCustomerId };
+
   const [invoiceList, upcomingInvoice] = await Promise.all([
-    stripe.invoices.list({
-      customer: stripeCustomerId,
-      subscription: subscriptionId,
-    }),
-    stripe.invoices
-      .createPreview({
-        customer: stripeCustomerId,
-        subscription: subscriptionId,
-      })
-      .catch(() => null),
+    stripe.invoices.list(filter),
+    stripe.invoices.createPreview(filter).catch(() => null),
   ]);
 
   const items: InvoiceItem[] = [];
@@ -358,4 +217,21 @@ export const getPrices = async (): Promise<PricingPlan[]> => {
     console.error("getPrices", error);
     return [];
   }
+};
+
+export const getStripePlans = async (): Promise<StripePlan[]> => {
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    return [];
+  }
+
+  const activePrices = await db
+    .select()
+    .from(prices)
+    .where(eq(prices.active, true));
+
+  return activePrices.map((price) => ({
+    name: price.id,
+    priceId: price.id,
+    limits: price.metadata ?? undefined,
+  }));
 };

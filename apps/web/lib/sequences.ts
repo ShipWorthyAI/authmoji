@@ -1,3 +1,5 @@
+import { generateEmojiChallenge } from "@authmoji/better-auth/emojis";
+
 import { db } from "@/db";
 import {
   type Account,
@@ -5,9 +7,6 @@ import {
   emojiSequences,
   EmojiSequenceStatus,
 } from "@/db/schema";
-
-import { generateEmojis } from "./emojis";
-import { shuffle } from "./shuffle";
 
 function expiresInMs(): number {
   return Number(process.env.SEQUENCE_EXPIRE_MINUTES || 30) * 60_000;
@@ -99,14 +98,13 @@ export async function createEmojiSequence(
   const sequenceLength = Number(process.env.SEQUENCE_LENGTH || 8);
   const answerLength = Number(process.env.ANSWER_LENGTH || 3);
 
-  // Generate emojis
-  const emojis = generateEmojis(sequenceLength);
+  const challenge = generateEmojiChallenge({
+    length: answerLength,
+    choiceCount: sequenceLength,
+  });
 
-  // Use first emojis as the answer
-  const answer = emojis.slice(0, answerLength).join(",");
-
-  // Reshuffle emojis to randomize the sequence order
-  const sequence = shuffle(emojis).join(",");
+  const answer = challenge.emojis.join(",");
+  const sequence = challenge.choices.join(",");
 
   const newSequence = {
     accountId,

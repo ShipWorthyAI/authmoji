@@ -4,12 +4,7 @@ import { isValidPhoneNumber, parseDigits } from "libphonenumber-js/mobile";
 import { NextResponse } from "next/server";
 
 import { db } from "@/db";
-import {
-  accounts,
-  emojiSequences,
-  EmojiSequenceStatus,
-  users,
-} from "@/db/schema";
+import { accounts, emojiSequences, EmojiSequenceStatus } from "@/db/schema";
 import { getAccountBySecret, isAccountOverFreeLimit } from "@/lib/accounts";
 import {
   createCorsPreflightResponse,
@@ -22,7 +17,6 @@ import {
   INVALID_API_KEY,
   INVALID_TEL,
   PAYMENT_REQUIRED,
-  TOO_MANY_SEQUENCES,
 } from "@/lib/errors";
 import { getAPIKey } from "@/lib/jwt";
 import { createEmojiSequence, getAttemptsRemaining } from "@/lib/sequences";
@@ -83,36 +77,8 @@ export async function POST(request: Request) {
       return jsonResponse(INVALID_TEL, 400);
     }
 
-    // Request is coming from us, so use the root account
     const isInternalRequest = apiKey === process.env.AUTHMOJI_SECRET;
-    if (isInternalRequest) {
-      const [user] = await db
-        .insert(users)
-        .values({
-          tel,
-          sequences: 1,
-        })
-        .onConflictDoUpdate({
-          target: users.tel,
-          set: {
-            sequences: sql`${users.sequences} + 1`,
-          },
-        })
-        .returning();
-
-      const maxSequences = Number(process.env.MAX_SEQUENCES);
-      if (
-        user &&
-        Number.isFinite(maxSequences) &&
-        maxSequences > 0 &&
-        user.sequences >= maxSequences
-      ) {
-        console.log("User is over their limit", user.id);
-        return jsonResponse(TOO_MANY_SEQUENCES, 429);
-      }
-
-      console.log("Handling internal request for user", user?.id);
-    } else if (isAccountOverFreeLimit(account)) {
+    if (!isInternalRequest && isAccountOverFreeLimit(account)) {
       console.log("Account is over their limit", account.id);
       return jsonResponse(PAYMENT_REQUIRED, 402);
     }
@@ -173,12 +139,13 @@ export async function POST(request: Request) {
         updatedAccount.totalSequences,
         "sequences"
       );
-      if (
-        !isInternalRequest &&
-        account.stripeCustomerId &&
-        account.subscription?.id
-      ) {
-        await updateStripeUsage(account.subscription.id);
+      const billingTarget =
+        account.subscription?.stripeCustomerId ??
+        account.subscription?.stripeSubscriptionId ??
+        account.stripeCustomerId;
+
+      if (!isInternalRequest && account.subscription && billingTarget) {
+        await updateStripeUsage(billingTarget);
       }
     }
 

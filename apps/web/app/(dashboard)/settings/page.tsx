@@ -15,7 +15,7 @@ export default async function SettingsPage() {
     redirect("/");
   }
 
-  const account = await getOwnerAccount(session.payload.userId);
+  const account = await getOwnerAccount(session.user.id);
   if (!account) {
     redirect("/setup");
   }

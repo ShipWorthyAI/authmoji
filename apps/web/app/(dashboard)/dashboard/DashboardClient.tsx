@@ -196,21 +196,14 @@ function toLocalDateKey(date: Date): string {
 
 export interface DashboardClientProps {
   accountId: string;
-  token: string;
   secret: string;
 }
 
-export function DashboardClient({
-  accountId,
-  token,
-  secret,
-}: DashboardClientProps) {
+export function DashboardClient({ accountId, secret }: DashboardClientProps) {
   const { user } = useUser();
   const { account, isLoading: isLoadingAccount } = useAccount();
-  const { emojiSequences, isLoading: isLoadingSequences } = useSequences(
-    accountId,
-    token
-  );
+  const { emojiSequences, isLoading: isLoadingSequences } =
+    useSequences(accountId);
   const [currentFilterDays, setCurrentFilterDays] = useState(7);
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -2,17 +2,15 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { useToken } from "@/components/TokenContext";
-
 export type UpdateUserData = {
   name?: string;
   email?: string;
+  tel?: string;
 };
 
 export type UpdateUserVariables = {
   data: UpdateUserData;
-  userId: number;
-  token: string;
+  userId: string;
 };
 
 export type UpdateUserResponse = {
@@ -21,16 +19,15 @@ export type UpdateUserResponse = {
   code?: string;
 };
 
-export const useUpdateUser = (userId?: number) => {
-  const token = useToken();
+export const useUpdateUser = (userId?: string) => {
   const queryClient = useQueryClient();
-  const mutationKey = [`/api/users/${userId}`, token] as const;
+  const mutationKey = [`/api/users/${userId}`] as const;
 
   return useMutation({
     mutationKey,
     mutationFn: updateUser,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["/api/user", token] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
     },
   });
 };
@@ -38,14 +35,13 @@ export const useUpdateUser = (userId?: number) => {
 const updateUser = async ({
   data,
   userId,
-  token,
 }: UpdateUserVariables): Promise<UpdateUserResponse> => {
   const res = await fetch(`/api/users/${userId}`, {
     method: "PUT",
+    credentials: "same-origin",
     body: JSON.stringify(data),
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${token}`,
     },
   });
 

@@ -7,18 +7,18 @@ import type { SequenceListItem } from "@/types/sequences";
 
 export type EmojiSequencesResponse = SequenceListItem[];
 
-export function useSequences(accountId: string, token: string) {
+export function useSequences(accountId: string) {
   const isServer = typeof window === "undefined";
 
   const { data, isError, isLoading } = useQuery<
     EmojiSequencesResponse,
     Error,
     EmojiSequencesResponse,
-    [string, string]
+    readonly [string]
   >({
-    queryKey: [`/api/accounts/${accountId}/sequences`, token],
+    queryKey: [`/api/accounts/${accountId}/sequences`] as const,
     queryFn: (ctx) => fetchWithToken<EmojiSequencesResponse>(ctx),
-    enabled: Boolean(!isServer && token && accountId),
+    enabled: Boolean(!isServer && accountId),
     refetchInterval: 1000 * 30,
   });
 

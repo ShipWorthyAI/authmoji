@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { Card } from "@/components/Card";
+import { authClient } from "@/lib/auth-client";
 
 export function LogoutClient() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export function LogoutClient() {
 
     const logout = async () => {
       try {
-        await fetch("/api/logout", { method: "POST" });
+        await authClient.signOut();
       } catch {
         // Redirect to home even if the request fails
       } finally {
@@ -24,7 +25,7 @@ export function LogoutClient() {
         if (active) {
           timeoutId = setTimeout(() => {
             router.replace("/");
-          }, 2000);
+          }, 1500);
         }
       }
     };

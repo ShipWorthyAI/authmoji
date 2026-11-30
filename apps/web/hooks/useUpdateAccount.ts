@@ -3,7 +3,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useCurrentAccountId } from "@/components/AccountIdContext";
-import { useToken } from "@/components/TokenContext";
 
 export type UpdateAccountData = {
   name?: string;
@@ -14,7 +13,6 @@ export type UpdateAccountData = {
 export type UpdateAccountVariables = {
   data: UpdateAccountData;
   accountId: string;
-  token: string;
 };
 
 export type UpdateAccountResponse = {
@@ -24,10 +22,9 @@ export type UpdateAccountResponse = {
 };
 
 export const useUpdateAccount = () => {
-  const token = useToken();
   const currentAccountId = useCurrentAccountId();
   const queryClient = useQueryClient();
-  const queryKey = [`/api/accounts/${currentAccountId}`, token] as const;
+  const queryKey = [`/api/accounts/${currentAccountId}`] as const;
 
   return useMutation({
     mutationKey: queryKey,
@@ -35,7 +32,7 @@ export const useUpdateAccount = () => {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({ queryKey: ["/api/accounts", token] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/accounts"] }),
       ]);
     },
   });
@@ -44,14 +41,13 @@ export const useUpdateAccount = () => {
 const updateAccount = async ({
   data,
   accountId,
-  token,
 }: UpdateAccountVariables): Promise<UpdateAccountResponse> => {
   const res = await fetch(`/api/accounts/${accountId}`, {
     method: "PUT",
+    credentials: "same-origin",
     body: JSON.stringify(data),
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${token}`,
     },
   });
 

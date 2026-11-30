@@ -8,8 +8,6 @@ import {
   type EmojiSequence,
   emojiSequences,
   EmojiSequenceStatus,
-  type User,
-  users,
 } from "@/db/schema";
 import { getAccountBySecret } from "@/lib/accounts";
 import {
@@ -25,14 +23,8 @@ import {
   MAX_ATTEMPTS,
   SEQUENCE_NOT_FOUND,
 } from "@/lib/errors";
-import {
-  getAPIKey,
-  setAuthCookie,
-  signSequenceToken,
-  signUserToken,
-} from "@/lib/jwt";
+import { getAPIKey, signSequenceToken } from "@/lib/jwt";
 import { getAttemptsRemaining, getEmojiSequenceById } from "@/lib/sequences";
-import { getAppUrl } from "@/lib/url";
 
 const ALLOWED_METHODS = ["PUT", "OPTIONS"];
 
@@ -97,12 +89,6 @@ export async function PUT(
   }
 
   const emojis = typeof body.emojis === "string" ? body.emojis : "";
-  console.log("Comparing:", {
-    sequence_id,
-    emojis,
-    answer: emojiSequence.answer,
-  });
-
   const isCorrect = emojis === emojiSequence.answer;
   const isLastAttempt = attemptsRemaining === 1;
   const isFailed = !isCorrect && isLastAttempt;
@@ -137,26 +123,9 @@ export async function PUT(
           .where(eq(accounts.id, emojiSequence.accountId))
       : Promise.resolve();
 
-  const updateUserPromise: Promise<User[]> = !apiAccount
-    ? db
-        .update(users)
-        .set({
-          attempts: sql`${users.attempts} + 1`,
-          ...(isCorrect
-            ? {
-                verified: true,
-                completed: sql`${users.completed} + 1`,
-              }
-            : {}),
-        })
-        .where(eq(users.tel, emojiSequence.tel))
-        .returning()
-    : Promise.resolve([]);
-
-  const [[updatedSequence], , updatedUsers] = await Promise.all([
+  const [[updatedSequence]] = await Promise.all([
     updateSequencePromise,
     updateAccountPromise,
-    updateUserPromise,
   ]);
 
   if (!updatedSequence) {
@@ -166,35 +135,18 @@ export async function PUT(
     });
   }
 
-  const user = updatedUsers[0] ?? null;
   const sequenceAccount = emojiSequence.account;
 
   if (isCorrect) {
-    let callback_url: string | undefined;
-    let userToken: string | null = null;
+    const callback_url =
+      sequenceAccount && sequenceAccount.secret !== process.env.AUTHMOJI_SECRET
+        ? await buildCallbackUrl(sequenceAccount, updatedSequence)
+        : undefined;
 
-    if (
-      sequenceAccount &&
-      sequenceAccount.secret !== process.env.AUTHMOJI_SECRET
-    ) {
-      callback_url = await buildCallbackUrl(sequenceAccount, updatedSequence);
-    } else if (user) {
-      const dashboardUrl = new URL(getAppUrl());
-      dashboardUrl.pathname = "/dashboard";
-      callback_url = dashboardUrl.href;
-      userToken = await signUserToken(user);
-    }
-
-    const response = NextResponse.json(
+    return NextResponse.json(
       { callback_url },
       { status: 200, headers: corsHeaders }
     );
-
-    if (userToken) {
-      setAuthCookie(response, userToken);
-    }
-
-    return response;
   }
 
   if (isFailed) {

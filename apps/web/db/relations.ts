@@ -8,6 +8,36 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.users.id,
       to: r.accounts.ownerId,
     }),
+    sessions: r.many.sessions({
+      from: r.users.id,
+      to: r.sessions.userId,
+    }),
+    authAccounts: r.many.authAccounts({
+      from: r.users.id,
+      to: r.authAccounts.userId,
+    }),
+    authmojis: r.many.authmojis({
+      from: r.users.id,
+      to: r.authmojis.userId,
+    }),
+  },
+  sessions: {
+    user: r.one.users({
+      from: r.sessions.userId,
+      to: r.users.id,
+    }),
+  },
+  authAccounts: {
+    user: r.one.users({
+      from: r.authAccounts.userId,
+      to: r.users.id,
+    }),
+  },
+  authmojis: {
+    user: r.one.users({
+      from: r.authmojis.userId,
+      to: r.users.id,
+    }),
   },
   accounts: {
     owner: r.one.users({
@@ -17,10 +47,6 @@ export const relations = defineRelations(schema, (r) => ({
     emojiSequences: r.many.emojiSequences({
       from: r.accounts.id,
       to: r.emojiSequences.accountId,
-    }),
-    subscription: r.one.subscriptions({
-      from: r.accounts.id,
-      to: r.subscriptions.accountId,
     }),
   },
   emojiSequences: {
@@ -39,20 +65,6 @@ export const relations = defineRelations(schema, (r) => ({
     product: r.one.products({
       from: r.prices.productId,
       to: r.products.id,
-    }),
-    subscriptions: r.many.subscriptions({
-      from: r.prices.id,
-      to: r.subscriptions.priceId,
-    }),
-  },
-  subscriptions: {
-    price: r.one.prices({
-      from: r.subscriptions.priceId,
-      to: r.prices.id,
-    }),
-    account: r.one.accounts({
-      from: r.subscriptions.accountId,
-      to: r.accounts.id,
     }),
   },
 }));

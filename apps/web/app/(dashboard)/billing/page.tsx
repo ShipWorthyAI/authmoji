@@ -34,7 +34,7 @@ export default async function BillingPage() {
   }
 
   const [account, stripePrices] = await Promise.all([
-    getOwnerAccount(session.payload.userId),
+    getOwnerAccount(session.user.id),
     getPrices(),
   ]);
 
@@ -42,13 +42,29 @@ export default async function BillingPage() {
     redirect("/setup");
   }
 
+  const activeSubscription = account.subscription;
+  const matchedPrice = activeSubscription
+    ? stripePrices.find(
+        (price) =>
+          price.id.toLowerCase() === activeSubscription.plan.toLowerCase()
+      )
+    : undefined;
+  const currentPriceId = matchedPrice?.id ?? activeSubscription?.plan ?? null;
+  const hasStripeCustomer = Boolean(
+    activeSubscription?.stripeCustomerId ||
+    account.stripeCustomerId ||
+    session.user.stripeCustomerId
+  );
+
   const prices: BillingPlan[] = [BASIC_PLAN, ...stripePrices, PRO_PLAN];
 
   return (
     <BillingClient
-      token={session.token}
       accountId={account.id}
-      priceId={account.subscription?.priceId ?? null}
+      priceId={currentPriceId}
+      stripeSubscriptionId={activeSubscription?.stripeSubscriptionId ?? null}
+      cancelAtPeriodEnd={Boolean(activeSubscription?.cancelAtPeriodEnd)}
+      hasStripeCustomer={hasStripeCustomer}
       prices={prices}
     />
   );

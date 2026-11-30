@@ -5,17 +5,23 @@ import { accounts, client, db, users } from "./index";
 async function main() {
   console.log("Start seeding ...");
 
-  const rootTel = "5550100000";
+  const rootEmail = process.env.AUTHMOJI_ROOT_EMAIL ?? "admin@authmoji.com";
+  const rootTel = process.env.AUTHMOJI_ROOT_TEL || null;
 
   await db
     .insert(users)
-    .values({ tel: rootTel })
-    .onConflictDoNothing({ target: users.tel });
+    .values({
+      name: "Authmoji",
+      email: rootEmail,
+      emailVerified: true,
+      tel: rootTel,
+    })
+    .onConflictDoNothing({ target: users.email });
 
   const [rootUser] = await db
     .select()
     .from(users)
-    .where(eq(users.tel, rootTel))
+    .where(eq(users.email, rootEmail))
     .limit(1);
 
   if (!rootUser) {
@@ -31,8 +37,6 @@ async function main() {
       ownerId: rootUser.id,
     })
     .onConflictDoNothing({ target: accounts.domain });
-
-  // TODO: seed products and prices
 
   console.log("Seeding finished.");
 }

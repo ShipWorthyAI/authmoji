@@ -15,16 +15,10 @@ export default async function DashboardPage() {
     redirect("/");
   }
 
-  const account = await getOwnerAccount(session.payload.userId);
+  const account = await getOwnerAccount(session.user.id);
   if (!account) {
     redirect("/setup");
   }
 
-  return (
-    <DashboardClient
-      accountId={account.id}
-      token={session.token}
-      secret={account.secret}
-    />
-  );
+  return <DashboardClient accountId={account.id} secret={account.secret} />;
 }

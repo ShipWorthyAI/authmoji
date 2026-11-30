@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/db";
 import { accounts } from "@/db/schema";
+import { getRequestSession } from "@/lib/auth";
 import {
   ACCOUNT_NOT_FOUND,
   BAD_REQUEST,
@@ -10,22 +11,15 @@ import {
   NOT_AUTHORIZED,
   SUCCESS,
 } from "@/lib/errors";
-import { clearAuthCookie, verifyTokenHeader } from "@/lib/jwt";
 import type { AccountSummary } from "@/types/sequences";
-
-function unauthorizedResponse() {
-  const response = NextResponse.json(NOT_AUTHORIZED, { status: 401 });
-  clearAuthCookie(response);
-  return response;
-}
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken) {
-    return unauthorizedResponse();
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   const { id } = await context.params;
@@ -35,7 +29,7 @@ export async function GET(
     .where(eq(accounts.id, id))
     .limit(1);
 
-  if (!account || decodedToken.userId !== account.ownerId) {
+  if (!account || session.user.id !== account.ownerId) {
     return NextResponse.json(ACCOUNT_NOT_FOUND, { status: 404 });
   }
 
@@ -53,9 +47,9 @@ export async function PUT(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const decodedToken = await verifyTokenHeader(request);
-  if (!decodedToken) {
-    return unauthorizedResponse();
+  const session = await getRequestSession(request);
+  if (!session) {
+    return NextResponse.json(NOT_AUTHORIZED, { status: 401 });
   }
 
   const { id } = await context.params;
@@ -65,7 +59,7 @@ export async function PUT(
     .where(eq(accounts.id, id))
     .limit(1);
 
-  if (!account || decodedToken.userId !== account.ownerId) {
+  if (!account || session.user.id !== account.ownerId) {
     return NextResponse.json(ACCOUNT_NOT_FOUND, { status: 404 });
   }
 

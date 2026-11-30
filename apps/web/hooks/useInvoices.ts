@@ -7,18 +7,18 @@ import type { InvoiceItem } from "@/types/sequences";
 
 export type Invoice = InvoiceItem;
 
-export function useInvoices(accountId: string, token: string) {
+export function useInvoices(accountId: string) {
   const isServer = typeof window === "undefined";
 
   const { data, isError, isLoading } = useQuery<
     Invoice[],
     Error,
     Invoice[],
-    [string, string]
+    readonly [string]
   >({
-    queryKey: [`/api/accounts/${accountId}/invoices`, token],
+    queryKey: [`/api/accounts/${accountId}/invoices`] as const,
     queryFn: (ctx) => fetchWithToken<Invoice[]>(ctx),
-    enabled: Boolean(!isServer && token && accountId),
+    enabled: Boolean(!isServer && accountId),
   });
 
   return {

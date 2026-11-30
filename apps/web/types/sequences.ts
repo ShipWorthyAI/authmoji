@@ -55,11 +55,12 @@ export type AccountSummary = {
 };
 
 export type UserProfile = {
-  id: number;
-  name: string | null;
-  email: string | null;
+  id: string;
+  name: string;
+  email: string;
   emailVerified: boolean;
-  tel: string;
+  tel: string | null;
+  authmojiEnabled: boolean;
 };
 
 export type SequenceListItem = {

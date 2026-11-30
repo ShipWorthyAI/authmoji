@@ -1,0 +1,2218 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "25183547-52fe-46a4-9fb5-57d0c7b354ba",
+  "prevIds": [
+    "c72e93a6-3477-4bf5-90eb-5fd82a3ead68"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AuthAccount"
+      ],
+      "writes": [
+        "s|tbl|public.AuthAccount",
+        "n|tbl|public.AuthAccount",
+        "e|tbl|public.AuthAccount",
+        "n|rel|public.AuthAccount",
+        "n|type|public.AuthAccount",
+        "n|rel|public.AuthAccount_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "Authmoji"
+      ],
+      "writes": [
+        "s|tbl|public.Authmoji",
+        "n|tbl|public.Authmoji",
+        "e|tbl|public.Authmoji",
+        "n|rel|public.Authmoji",
+        "n|type|public.Authmoji",
+        "n|rel|public.Authmoji_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "Session"
+      ],
+      "writes": [
+        "s|tbl|public.Session",
+        "n|tbl|public.Session",
+        "e|tbl|public.Session",
+        "n|rel|public.Session",
+        "n|type|public.Session",
+        "n|rel|public.Session_pkey",
+        "n|rel|public.Session_token_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "Verification"
+      ],
+      "writes": [
+        "s|tbl|public.Verification",
+        "n|tbl|public.Verification",
+        "e|tbl|public.Verification",
+        "n|rel|public.Verification",
+        "n|type|public.Verification",
+        "n|rel|public.Verification_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "Subscription"
+      ],
+      "writes": [
+        "s|fk|public.Subscription.Subscription_priceId_Price_id_fkey",
+        "n|fk|public.Subscription.Subscription_priceId_Price_id_fkey",
+        "e|fk|public.Subscription.Subscription_priceId_Price_id_fkey",
+        "n|con|public.Subscription.Subscription_priceId_Price_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "e|col|public.Subscription.priceId"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "Subscription"
+      ],
+      "writes": [
+        "s|fk|public.Subscription.Subscription_accountId_Account_id_fkey",
+        "n|fk|public.Subscription.Subscription_accountId_Account_id_fkey",
+        "e|fk|public.Subscription.Subscription_accountId_Account_id_fkey",
+        "n|con|public.Subscription.Subscription_accountId_Account_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "e|col|public.Subscription.accountId"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "Subscription"
+      ],
+      "writes": [
+        "s|uq|public.Subscription.Subscription_accountId_key",
+        "n|uq|public.Subscription.Subscription_accountId_key",
+        "e|uq|public.Subscription.Subscription_accountId_key",
+        "n|con|public.Subscription.Subscription_accountId_key",
+        "n|rel|public.Subscription_accountId_key"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "e|col|public.Subscription.accountId"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.Subscription.accountId"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "plan"
+      ],
+      "writes": [
+        "s|col|public.Subscription.plan",
+        "n|col|public.Subscription.plan",
+        "e|col|public.Subscription.plan"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "referenceId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.referenceId",
+        "n|col|public.Subscription.referenceId",
+        "e|col|public.Subscription.referenceId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "stripeCustomerId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.stripeCustomerId",
+        "n|col|public.Subscription.stripeCustomerId",
+        "e|col|public.Subscription.stripeCustomerId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "stripeSubscriptionId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.stripeSubscriptionId",
+        "n|col|public.Subscription.stripeSubscriptionId",
+        "e|col|public.Subscription.stripeSubscriptionId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "periodStart"
+      ],
+      "writes": [
+        "s|col|public.Subscription.periodStart",
+        "n|col|public.Subscription.periodStart",
+        "e|col|public.Subscription.periodStart"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "periodEnd"
+      ],
+      "writes": [
+        "s|col|public.Subscription.periodEnd",
+        "n|col|public.Subscription.periodEnd",
+        "e|col|public.Subscription.periodEnd"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "trialStart"
+      ],
+      "writes": [
+        "s|col|public.Subscription.trialStart",
+        "n|col|public.Subscription.trialStart",
+        "e|col|public.Subscription.trialStart"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "trialEnd"
+      ],
+      "writes": [
+        "s|col|public.Subscription.trialEnd",
+        "n|col|public.Subscription.trialEnd",
+        "e|col|public.Subscription.trialEnd"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "seats"
+      ],
+      "writes": [
+        "s|col|public.Subscription.seats",
+        "n|col|public.Subscription.seats",
+        "e|col|public.Subscription.seats"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "billingInterval"
+      ],
+      "writes": [
+        "s|col|public.Subscription.billingInterval",
+        "n|col|public.Subscription.billingInterval",
+        "e|col|public.Subscription.billingInterval"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "stripeScheduleId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.stripeScheduleId",
+        "n|col|public.Subscription.stripeScheduleId",
+        "e|col|public.Subscription.stripeScheduleId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "image"
+      ],
+      "writes": [
+        "s|col|public.User.image",
+        "n|col|public.User.image",
+        "e|col|public.User.image"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "authmojiEnabled"
+      ],
+      "writes": [
+        "s|col|public.User.authmojiEnabled",
+        "n|col|public.User.authmojiEnabled",
+        "e|col|public.User.authmojiEnabled"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "stripeCustomerId"
+      ],
+      "writes": [
+        "s|col|public.User.stripeCustomerId",
+        "n|col|public.User.stripeCustomerId",
+        "e|col|public.User.stripeCustomerId"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "metadata"
+      ],
+      "writes": [
+        "s|col|public.Subscription.metadata",
+        "n|col|public.Subscription.metadata",
+        "e|col|public.Subscription.metadata"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "priceId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.priceId",
+        "n|col|public.Subscription.priceId",
+        "e|col|public.Subscription.priceId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "currentPeriodStart"
+      ],
+      "writes": [
+        "s|col|public.Subscription.currentPeriodStart",
+        "n|col|public.Subscription.currentPeriodStart",
+        "e|col|public.Subscription.currentPeriodStart"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "currentPeriodEnd"
+      ],
+      "writes": [
+        "s|col|public.Subscription.currentPeriodEnd",
+        "n|col|public.Subscription.currentPeriodEnd",
+        "e|col|public.Subscription.currentPeriodEnd"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "createdAt"
+      ],
+      "writes": [
+        "s|col|public.Subscription.createdAt",
+        "n|col|public.Subscription.createdAt",
+        "e|col|public.Subscription.createdAt"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "updatedAt"
+      ],
+      "writes": [
+        "s|col|public.Subscription.updatedAt",
+        "n|col|public.Subscription.updatedAt",
+        "e|col|public.Subscription.updatedAt"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "accountId"
+      ],
+      "writes": [
+        "s|col|public.Subscription.accountId",
+        "n|col|public.Subscription.accountId",
+        "e|col|public.Subscription.accountId"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "verified"
+      ],
+      "writes": [
+        "s|col|public.User.verified",
+        "n|col|public.User.verified",
+        "e|col|public.User.verified"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "attempts"
+      ],
+      "writes": [
+        "s|col|public.User.attempts",
+        "n|col|public.User.attempts",
+        "e|col|public.User.attempts"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "sequences"
+      ],
+      "writes": [
+        "s|col|public.User.sequences",
+        "n|col|public.User.sequences",
+        "e|col|public.User.sequences"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "completed"
+      ],
+      "writes": [
+        "s|col|public.User.completed",
+        "n|col|public.User.completed",
+        "e|col|public.User.completed"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Account",
+        "ownerId"
+      ],
+      "writes": [
+        "s|colprop|public.Account.ownerId.type",
+        "s|colprop|public.Account.ownerId.default"
+      ],
+      "reads": [
+        "n|tbl|public.Account",
+        "n|sch|public",
+        "n|col|public.Account.ownerId"
+      ],
+      "sqlHash": "a15e47f07377e326"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "status"
+      ],
+      "writes": [
+        "s|colprop|public.Subscription.status.default",
+        "s|colprop|public.Subscription.status.type"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "n|col|public.Subscription.status"
+      ],
+      "sqlHash": "ec8620faae0a3310"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Subscription",
+        "cancelAtPeriodEnd"
+      ],
+      "writes": [
+        "s|colprop|public.Subscription.cancelAtPeriodEnd.notNull",
+        "s|colprop|public.Subscription.cancelAtPeriodEnd.default"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "n|col|public.Subscription.cancelAtPeriodEnd"
+      ],
+      "sqlHash": "3fd8b673ed2ccc80"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.User.id.type",
+        "s|colprop|public.User.id.default"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.User.id"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "name"
+      ],
+      "writes": [
+        "s|colprop|public.User.name.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.User.name"
+      ],
+      "sqlHash": "d3a3ce4b5906e2c7"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "tel"
+      ],
+      "writes": [
+        "s|colprop|public.User.tel.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.User.tel"
+      ],
+      "sqlHash": "06f1ff92cda0c535"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "User",
+        "email"
+      ],
+      "writes": [
+        "s|colprop|public.User.email.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.User.email"
+      ],
+      "sqlHash": "bce9957416a3850c"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AuthAccount",
+        "AuthAccount.userId_index"
+      ],
+      "writes": [
+        "s|idx|public.AuthAccount.userId_index",
+        "n|idx|public.AuthAccount.userId_index",
+        "e|idx|public.AuthAccount.userId_index",
+        "n|rel|public.AuthAccount.userId_index"
+      ],
+      "reads": [
+        "n|tbl|public.AuthAccount",
+        "n|sch|public",
+        "n|col|public.AuthAccount.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Authmoji",
+        "Authmoji.secret_index"
+      ],
+      "writes": [
+        "s|idx|public.Authmoji.secret_index",
+        "n|idx|public.Authmoji.secret_index",
+        "e|idx|public.Authmoji.secret_index",
+        "n|rel|public.Authmoji.secret_index"
+      ],
+      "reads": [
+        "n|tbl|public.Authmoji",
+        "n|sch|public",
+        "n|col|public.Authmoji.secret"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Authmoji",
+        "Authmoji.userId_index"
+      ],
+      "writes": [
+        "s|idx|public.Authmoji.userId_index",
+        "n|idx|public.Authmoji.userId_index",
+        "e|idx|public.Authmoji.userId_index",
+        "n|rel|public.Authmoji.userId_index"
+      ],
+      "reads": [
+        "n|tbl|public.Authmoji",
+        "n|sch|public",
+        "n|col|public.Authmoji.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Session",
+        "Session.userId_index"
+      ],
+      "writes": [
+        "s|idx|public.Session.userId_index",
+        "n|idx|public.Session.userId_index",
+        "e|idx|public.Session.userId_index",
+        "n|rel|public.Session.userId_index"
+      ],
+      "reads": [
+        "n|tbl|public.Session",
+        "n|sch|public",
+        "n|col|public.Session.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Subscription",
+        "Subscription.referenceId_index"
+      ],
+      "writes": [
+        "s|idx|public.Subscription.referenceId_index",
+        "n|idx|public.Subscription.referenceId_index",
+        "e|idx|public.Subscription.referenceId_index",
+        "n|rel|public.Subscription.referenceId_index"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "n|col|public.Subscription.referenceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Subscription",
+        "Subscription.stripeCustomerId_index"
+      ],
+      "writes": [
+        "s|idx|public.Subscription.stripeCustomerId_index",
+        "n|idx|public.Subscription.stripeCustomerId_index",
+        "e|idx|public.Subscription.stripeCustomerId_index",
+        "n|rel|public.Subscription.stripeCustomerId_index"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "n|col|public.Subscription.stripeCustomerId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Subscription",
+        "Subscription.stripeSubscriptionId_index"
+      ],
+      "writes": [
+        "s|idx|public.Subscription.stripeSubscriptionId_index",
+        "n|idx|public.Subscription.stripeSubscriptionId_index",
+        "e|idx|public.Subscription.stripeSubscriptionId_index",
+        "n|rel|public.Subscription.stripeSubscriptionId_index"
+      ],
+      "reads": [
+        "n|tbl|public.Subscription",
+        "n|sch|public",
+        "n|col|public.Subscription.stripeSubscriptionId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "Verification",
+        "Verification.identifier_index"
+      ],
+      "writes": [
+        "s|idx|public.Verification.identifier_index",
+        "n|idx|public.Verification.identifier_index",
+        "e|idx|public.Verification.identifier_index",
+        "n|rel|public.Verification.identifier_index"
+      ],
+      "reads": [
+        "n|tbl|public.Verification",
+        "n|sch|public",
+        "n|col|public.Verification.identifier"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AuthAccount"
+      ],
+      "writes": [
+        "s|fk|public.AuthAccount.AuthAccount_userId_User_id_fkey",
+        "n|fk|public.AuthAccount.AuthAccount_userId_User_id_fkey",
+        "e|fk|public.AuthAccount.AuthAccount_userId_User_id_fkey",
+        "n|con|public.AuthAccount.AuthAccount_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AuthAccount",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.AuthAccount.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "Authmoji"
+      ],
+      "writes": [
+        "s|fk|public.Authmoji.Authmoji_userId_User_id_fkey",
+        "n|fk|public.Authmoji.Authmoji_userId_User_id_fkey",
+        "e|fk|public.Authmoji.Authmoji_userId_User_id_fkey",
+        "n|con|public.Authmoji.Authmoji_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.Authmoji",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.Authmoji.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "Session"
+      ],
+      "writes": [
+        "s|fk|public.Session.Session_userId_User_id_fkey",
+        "n|fk|public.Session.Session_userId_User_id_fkey",
+        "e|fk|public.Session.Session_userId_User_id_fkey",
+        "n|con|public.Session.Session_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.Session",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.Session.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "SubscriptionStatus"
+      ],
+      "writes": [
+        "s|enum|public.SubscriptionStatus",
+        "n|enum|public.SubscriptionStatus",
+        "e|enum|public.SubscriptionStatus",
+        "n|type|public.SubscriptionStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AuthAccount",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "Authmoji",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "Session",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "Verification",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "accountId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "providerId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "accessToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "refreshToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "idToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "accessTokenExpiresAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "refreshTokenExpiresAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "password",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "updatedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "secret",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "backupCodes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "verified",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "lastTotpCounter",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "failedVerificationCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "lockedUntil",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "expiresAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "updatedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "ipAddress",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "userAgent",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "plan",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "referenceId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "stripeCustomerId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "stripeSubscriptionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "periodStart",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "periodEnd",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "trialStart",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "trialEnd",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "seats",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "billingInterval",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "stripeScheduleId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "User",
+        "name": "image",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "User",
+        "name": "authmojiEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "User",
+        "name": "stripeCustomerId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "identifier",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "value",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "expiresAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "updatedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "AuthAccount.userId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "Authmoji.secret_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "secret",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "Authmoji.userId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "Session.userId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "Subscription.referenceId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "referenceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "Subscription.stripeCustomerId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stripeCustomerId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Subscription",
+        "name": "Subscription.stripeSubscriptionId_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stripeSubscriptionId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "Verification.identifier_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "identifier",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "AuthAccount_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "Authmoji_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "Session_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AuthAccount",
+        "name": "AuthAccount_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Authmoji",
+        "name": "Authmoji_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "Session_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Verification",
+        "name": "Verification_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Session",
+        "name": "Session_token_key",
+        "nameExplicit": false,
+        "columns": [
+          "token"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"SubscriptionStatus\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"metadata\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"priceId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"currentPeriodStart\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"currentPeriodEnd\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"createdAt\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"updatedAt\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"accountId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"User\",\"verified\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"User\",\"attempts\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"User\",\"sequences\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"User\",\"completed\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"Subscription\",\"Subscription_priceId_Price_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"Subscription\",\"Subscription_accountId_Account_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"Subscription\",\"Subscription_accountId_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"Account\",\"ownerId\"]",
+      "set": {
+        "type": "text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"status\"]",
+      "set": {
+        "type": "text",
+        "typeSchema": null,
+        "default": "'incomplete'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"Subscription\",\"cancelAtPeriodEnd\"]",
+      "set": {
+        "notNull": false,
+        "default": "false"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"User\",\"id\"]",
+      "set": {
+        "type": "text"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"User\",\"name\"]",
+      "set": {
+        "notNull": true
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"User\",\"tel\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"User\",\"email\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

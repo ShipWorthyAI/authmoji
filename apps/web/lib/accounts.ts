@@ -1,12 +1,40 @@
 import { asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { type Account, accounts, type Subscription } from "@/db/schema";
+import {
+  type Account,
+  accounts,
+  type Subscription,
+  subscriptions,
+} from "@/db/schema";
 import type { AccountSummary } from "@/types/sequences";
 
 export type AccountWithSubscription = Account & {
   subscription: Subscription | null;
 };
+
+const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
+
+export function isActiveSubscription(
+  subscription: Subscription | null | undefined
+): subscription is Subscription {
+  return Boolean(
+    subscription && ACTIVE_SUBSCRIPTION_STATUSES.has(subscription.status)
+  );
+}
+
+export async function getActiveSubscriptionForAccount(
+  accountId: string
+): Promise<Subscription | null> {
+  const rows = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.referenceId, accountId));
+
+  return (
+    rows.find((row) => ACTIVE_SUBSCRIPTION_STATUSES.has(row.status)) ?? null
+  );
+}
 
 export const getAccountBySecret = async (
   secret: string
@@ -14,10 +42,14 @@ export const getAccountBySecret = async (
   try {
     const account = await db.query.accounts.findFirst({
       where: { secret },
-      with: { subscription: true },
     });
 
-    return account ?? null;
+    if (!account) {
+      return null;
+    }
+
+    const subscription = await getActiveSubscriptionForAccount(account.id);
+    return { ...account, subscription };
   } catch (error) {
     console.error("getAccountBySecret", error);
     return null;
@@ -30,10 +62,14 @@ export const getAccountById = async (
   try {
     const account = await db.query.accounts.findFirst({
       where: { id },
-      with: { subscription: true },
     });
 
-    return account ?? null;
+    if (!account) {
+      return null;
+    }
+
+    const subscription = await getActiveSubscriptionForAccount(account.id);
+    return { ...account, subscription };
   } catch (error) {
     console.error("getAccountById", error);
     return null;
@@ -41,18 +77,22 @@ export const getAccountById = async (
 };
 
 export const getAccountByOwner = async (
-  ownerId: number
+  ownerId: string
 ): Promise<AccountWithSubscription | null> => {
   if (!ownerId) return null;
 
   try {
     const account = await db.query.accounts.findFirst({
       where: { ownerId },
-      with: { subscription: true },
       orderBy: { name: "asc" },
     });
 
-    return account ?? null;
+    if (!account) {
+      return null;
+    }
+
+    const subscription = await getActiveSubscriptionForAccount(account.id);
+    return { ...account, subscription };
   } catch (error) {
     console.error("getAccountByOwner", error);
     return null;
@@ -60,7 +100,7 @@ export const getAccountByOwner = async (
 };
 
 export const getAccountsByOwner = async (
-  ownerId: number
+  ownerId: string
 ): Promise<AccountSummary[]> => {
   if (!ownerId) return [];
 
@@ -84,7 +124,7 @@ export const getAccountsByOwner = async (
 export function isAccountOverFreeLimit(
   account: AccountWithSubscription
 ): boolean {
-  if (account.stripeCustomerId && account.subscription?.status !== "canceled") {
+  if (isActiveSubscription(account.subscription)) {
     return false;
   }
 

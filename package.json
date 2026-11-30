@@ -1,18 +1,24 @@
 {
+  "name": "authmoji-monorepo",
   "private": true,
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
+    "test": "turbo test",
     "lint": "bun lint",
     "lint:fix": "bun lint --fix",
     "fmt": "bun fmt",
     "fmt:check": "bun fmt --check",
     "check": "bun check",
     "typecheck": "turbo typecheck",
-    "clean": "turbo clean"
+    "clean": "turbo clean",
+    "changeset": "changeset"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@changesets/config": "^4.1.0",
     "@shipworthy/tsconfig": "workspace:*",
+    "@types/bun": "^1.4.5",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2"
   },

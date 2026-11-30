@@ -3,37 +3,13 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
-import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { db } from "@/db";
-import { users } from "@/db/schema";
 import { SidebarLayout } from "@/layouts/SidebarLayout";
 import { getAccountsByOwner } from "@/lib/accounts";
-import { getAuthSession, getOwnerAccount } from "@/lib/auth";
+import { getAuthSession, getOwnerAccount, getOwnerUser } from "@/lib/auth";
 import type { AccountSummary, UserProfile } from "@/types/sequences";
-
-async function getUserProfile(userId: number): Promise<UserProfile | null> {
-  try {
-    const [user] = await db
-      .select({
-        id: users.id,
-        name: users.name,
-        email: users.email,
-        emailVerified: users.emailVerified,
-        tel: users.tel,
-      })
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-
-    return user ?? null;
-  } catch (error) {
-    console.error("getUserProfile", error);
-    return null;
-  }
-}
 
 export default async function DashboardLayout({
   children,
@@ -46,9 +22,9 @@ export default async function DashboardLayout({
   }
 
   const [account, userAccounts, userProfile] = await Promise.all([
-    getOwnerAccount(session.payload.userId),
-    getAccountsByOwner(session.payload.userId),
-    getUserProfile(session.payload.userId),
+    getOwnerAccount(session.user.id),
+    getAccountsByOwner(session.user.id),
+    getOwnerUser(session.user.id),
   ]);
 
   if (!account) {
@@ -64,25 +40,20 @@ export default async function DashboardLayout({
 
   const queryClient = new QueryClient();
   queryClient.setQueryData<AccountSummary>(
-    [`/api/accounts/${account.id}`, session.token],
+    [`/api/accounts/${account.id}`],
     accountSummary
   );
   queryClient.setQueryData<AccountSummary[]>(
-    ["/api/accounts", session.token],
+    ["/api/accounts"],
     userAccounts.length > 0 ? userAccounts : [accountSummary]
   );
   if (userProfile) {
-    queryClient.setQueryData<UserProfile>(
-      ["/api/user", session.token],
-      userProfile
-    );
+    queryClient.setQueryData<UserProfile>(["/api/user"], userProfile);
   }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <SidebarLayout token={session.token} accountId={account.id}>
-        {children}
-      </SidebarLayout>
+      <SidebarLayout accountId={account.id}>{children}</SidebarLayout>
     </HydrationBoundary>
   );
 }
