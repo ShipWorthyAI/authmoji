@@ -1,0 +1,10 @@
+{
+  "extends": "@shipworthy/tsconfig/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@shipworthy/ui/*": ["./*"]
+    }
+  },
+  "include": ["components", "hooks", "lib"],
+  "exclude": ["node_modules"]
+}

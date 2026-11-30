@@ -1,198 +1,90 @@
-<div id="top"></div>
+<p align="center">
+  <img src="./apps/web/public/authmoji.png" alt="Authmoji" height="68" />
+</p>
 
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
+<p align="center">
+  Two-factor authentication (2FA) using emoji sequences — API and dashboard built as a Turborepo monorepo.
+</p>
 
+## Prerequisites
 
+- [mise](https://mise.jdx.dev/) (manages Bun canary and Node 24 via `mise.toml`)
+- [Docker](https://www.docker.com/) (for local PostgreSQL via `docker-compose.yml`)
 
-<!-- PROJECT LOGO -->
-<br />
-<div align="center">
+Install the pinned toolchain and workspace dependencies:
 
-<h3 align="center">
-<a href="https://github.com/ShipWorthyAI/authmoji">
-    <img src="https://static.tildacdn.com/tild3635-3330-4766-b939-336635666338/Authmoji.svg" alt="Authmoji" width="200">
-  </a>
-</h3>
+```sh
+mise install
+bun install
+```
 
-  <p align="center">
-    Authmoji delivers a robust API and app that helps you verify and secure users and future proof your business with two-factor security (2FA).
-    <br />
-    <a href="https://docs.authmoji.com"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://next-authmoji.vercel.app/">View Demo</a>
-    ·
-    <a href="https://github.com/ShipWorthyAI/authmoji/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/ShipWorthyAI/authmoji/issues">Request Feature</a>
-  </p>
-</div>
+## Local Development
 
+1. Start PostgreSQL:
 
-
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
-
-
-
-<!-- ABOUT THE PROJECT -->
-## About The Project
-
-[![Product Name Screen Shot][product-screenshot]](https://example.com)
-
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-### Built With
-
-* [Next.js](https://nextjs.org/)
-* [React.js](https://reactjs.org/)
-* [Prisma](prisma.io)
-* [TailwindCSS](https://tailwindcss.com/)
-* [Twilio](https://twilio.com/)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-To get a local copy up and running follow these simple example steps.
-
-### Installation
-
-1. Install NPM packages
    ```sh
-   yarn
-   ```
-2. Start postgres
-   ```sh
-   yarn up
-   ```
-3. Run migrations
-   ```sh
-   yarn migrate
-   ```
-4. Start app
-   ```sh
-   yarn dev
+   docker compose up -d
    ```
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+2. Configure environment variables in `apps/web/.env` (or `apps/web/.env.local`).
 
+3. Run Drizzle database migrations:
 
+   ```sh
+   bun --filter authmoji db:migrate
+   ```
 
-<!-- USAGE EXAMPLES -->
-## Usage
+4. Start the development server:
 
-Use this space to show useful examples of how a project can be used. Additional screenshots, code examples and demos work well in this space. You may also link to more resources.
+   ```sh
+   bun dev
+   ```
 
-_For more examples, please refer to the [Documentation](https://example.com)_
+## Scripts
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+Run from the repository root:
 
+| Command         | Description                                                               |
+| --------------- | ------------------------------------------------------------------------- |
+| `bun dev`       | Start all apps in development mode via Turborepo                          |
+| `bun build`     | Build all apps and packages via Turborepo                                 |
+| `bun lint`      | Lint the codebase with Bun canary's built-in type-aware linter            |
+| `bun lint:fix`  | Auto-fix lint issues                                                      |
+| `bun fmt`       | Format code (including import and Tailwind class sorting) with Bun canary |
+| `bun fmt:check` | Verify formatting without writing changes                                 |
+| `bun check`     | Run Bun's native TypeScript checker                                       |
+| `bun typecheck` | Run TypeScript (`tsgo`) type checking across workspaces via Turborepo     |
+| `bun clean`     | Remove build and cache directories (`.next`, `.turbo`)                    |
 
+Database scripts (run with `bun --filter authmoji <script>` or from `apps/web`):
 
-<!-- ROADMAP -->
-## Roadmap
+| Command       | Description                                         |
+| ------------- | --------------------------------------------------- |
+| `db:generate` | Generate Drizzle SQL migrations from schema changes |
+| `db:migrate`  | Apply pending Drizzle migrations                    |
+| `db:push`     | Push schema directly to the database                |
+| `db:studio`   | Open Drizzle Studio                                 |
+| `db:seed`     | Seed the database with initial data                 |
 
-- [ ] Teams
-- [ ] PRO subscription
+## Monorepo Structure
 
-See the [open issues](https://github.com/ShipWorthyAI/authmoji/issues) for a full list of proposed features (and known issues).
+### Apps & Packages
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+- [`apps/web`](./apps/web) (`authmoji`): Next.js App Router web application and API
+- [`packages/ui`](./packages/ui) (`@shipworthy/ui`): Shared shadcn/ui component library (React 19, Tailwind CSS v4, Radix UI, Lucide icons)
+- [`packages/tsconfig`](./packages/tsconfig) (`@shipworthy/tsconfig`): Shared TypeScript 7 configurations
 
+### Tech Stack
 
+- [Bun](https://bun.sh/) canary runtime, package manager, linter (`bun lint`), formatter (`bun fmt`), and checker (`bun check`)
+- [mise](https://mise.jdx.dev/) for pinned toolchain management
+- [Turborepo](https://turborepo.dev/) for monorepo orchestration and caching
+- [Next.js](https://nextjs.org/) App Router & React 19
+- [Drizzle ORM](https://orm.drizzle.team/) with PostgreSQL (`postgres`)
+- [Tailwind CSS v4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
+- [TypeScript 7](https://www.typescriptlang.org/) (`tsgo`)
+- [Twilio](https://www.twilio.com/) for SMS delivery & [Stripe](https://stripe.com/) for billing
 
-<!-- CONTRIBUTING -->
-## Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- LICENSE -->
 ## License
 
-See `LICENSE.md` for more information.
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- CONTACT -->
-## Contact
-
-Chris Lott - [@authmoji](https://twitter.com/authmoji) - chris@authmoji.com
-
-Project Link: [https://github.com/ShipWorthyAI/authmoji](https://github.com/ShipWorthyAI/authmoji)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/ShipWorthyAI/authmoji.svg?style=for-the-badge
-[contributors-url]: https://github.com/ShipWorthyAI/authmoji/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/ShipWorthyAI/authmoji.svg?style=for-the-badge
-[forks-url]: https://github.com/ShipWorthyAI/authmoji/network/members
-[stars-shield]: https://img.shields.io/github/stars/ShipWorthyAI/authmoji.svg?style=for-the-badge
-[stars-url]: https://github.com/ShipWorthyAI/authmoji/stargazers
-[issues-shield]: https://img.shields.io/github/issues/ShipWorthyAI/authmoji.svg?style=for-the-badge
-[issues-url]: https://github.com/ShipWorthyAI/authmoji/issues
-[license-shield]: https://img.shields.io/github/license/ShipWorthyAI/authmoji.svg?style=for-the-badge
-[license-url]: https://github.com/ShipWorthyAI/authmoji/blob/master/LICENSE.txt
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/chrisnlot
-[product-screenshot]: https://lott.io/authmoji.png
-[product-documentation]: https://docs.authmoji.com
+MIT

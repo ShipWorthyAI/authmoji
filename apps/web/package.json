@@ -1,0 +1,58 @@
+{
+  "name": "authmoji",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Two factor authentication using emojis",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShipWorthyAI/authmoji.git"
+  },
+  "author": "Chris Lott",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/ShipWorthyAI/authmoji/issues"
+  },
+  "homepage": "https://github.com/ShipWorthyAI/authmoji#readme",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "build:production": "bun run db:migrate && next build",
+    "up": "docker compose up",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "bun db/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "bun check",
+    "clean": "rm -rf .next .turbo"
+  },
+  "dependencies": {
+    "@sentry/nextjs": "^11.20.0",
+    "@shipworthy/ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
+    "drizzle-orm": "1.0.0-rc.6",
+    "jose": "^6.2.18",
+    "libphonenumber-js": "^1.13.17",
+    "lucide-react": "^1.82.0",
+    "next": "^16.4.6",
+    "postgres": "^4.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "stripe": "^23.2.0",
+    "twilio": "^6.3.1"
+  },
+  "devDependencies": {
+    "@shipworthy/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "1.0.0-rc.6",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.4.0",
+    "typescript": "^7.0.2"
+  }
+}
